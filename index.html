@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Styling Book — Kitchenart Library</title>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <header class="header">
@@ -46,6 +46,7 @@
 
   <!-- Opened-book viewer: the clicked cover flies to the centre, then swings open -->
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Styling book" aria-hidden="true" data-state="lib">
+    <button class="vbg" type="button" aria-label="닫기"></button>
     <!-- page layer (flat): the first leaf lying under the cover -->
     <div class="vpos">
       <div class="vbook">
@@ -63,7 +64,7 @@
 
     <!-- cover layer (3D): painted above the page, so the cover can never sink into it -->
     <div class="vpos">
-      <div class="vbook">
+      <div class="vbook" role="button" tabindex="0" aria-label="펼치기">
         <!-- front cover: outside = cover art, inside (back) = left page -->
         <div class="cover">
           <div class="face front"><img class="cimg" alt="" draggable="false"></div>
@@ -82,7 +83,12 @@
     </div>
   </div>
 
+  <!-- circle cursor used while a book is open (decorative) -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cin"><span class="lbl lbl-open">Open</span><span class="lbl lbl-back">Back</span></div>
+  </div>
+
   <div class="cursor-pill" id="pill" aria-hidden="true">Open</div>
-  <script src="main.js?v=12"></script>
+  <script src="main.js?v=13"></script>
 </body>
 </html>

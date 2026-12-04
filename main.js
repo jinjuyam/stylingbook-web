@@ -330,13 +330,19 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeBook();
+    // Enter / Space on the book = Open (buttons handle their own Enter)
+    if ((e.key === 'Enter' || e.key === ' ') && state === 'spread' && !busy && !e.target.closest('button')) {
+      e.preventDefault();
+      toFull();
+    }
   });
 
   viewer.addEventListener('click', (e) => {
     if (busy) return;
+    if (e.detail > 0 && e.clientY <= document.querySelector('.header').getBoundingClientRect().bottom) return; // header area: no action
     if (state === 'spread') {
-      if (e.target.closest('.rpage')) toFull();           // "Read"
-      else if (!e.target.closest('.vbook')) closeBook();  // "Back": outside the book
+      if (e.target.closest('.vbook')) toFull();           // "Open": on the book
+      else closeBook();                                   // "Back": outside the book
     } else if (state === 'full') {
       fromFull(() => {});                                  // "Back" from full view
     }
@@ -358,23 +364,65 @@
      Cursor pill + drag (mouse)
      ================================================================= */
   const drag = { on: false, x: 0, left: 0, moved: false };
+
+  /* ---- circle cursor (spread / full view): follows the mouse with a light lerp ---- */
+  const cursorEl = document.getElementById('cursor');
+  const header = document.querySelector('.header');
+  const ctarget = { x: -100, y: -100 };
+  const cpos = { x: -100, y: -100 };
+  let inWindow = false, cmode = null, cShown = false;
+  const fine = window.matchMedia('(hover: hover)');
+
+  function cursorTick() {
+    requestAnimationFrame(cursorTick);
+    const on = viewer.classList.contains('on') && inWindow && fine.matches && !phone.matches;
+    if (!on) {
+      if (cShown) { cursorEl.classList.remove('show'); cShown = false; cmode = null; }
+      viewer.classList.remove('over-header');
+      return;
+    }
+    const overHeader = ctarget.y <= header.getBoundingClientRect().bottom;
+    viewer.classList.toggle('over-header', overHeader);
+
+    let mode = null;
+    if (!overHeader) {
+      if (state === 'full') mode = 'back';
+      else {
+        const el = document.elementFromPoint(ctarget.x, ctarget.y);
+        mode = el && el.closest && el.closest('.vbook') ? 'open' : 'back';
+      }
+    }
+    if (mode !== cmode) {
+      if (mode && cmode && !reduce.matches) {            // quick shrink-and-return on a state change
+        cursorEl.classList.remove('bump'); void cursorEl.offsetWidth; cursorEl.classList.add('bump');
+      }
+      cmode = mode;
+      if (mode) cursorEl.dataset.mode = mode;
+    }
+    const show = mode !== null;
+    if (show && !cShown) { cpos.x = ctarget.x; cpos.y = ctarget.y; } // appear in place, don't fly in
+    cShown = show;
+    cursorEl.classList.toggle('show', show);
+    cursorEl.classList.toggle('busy', busy || state === 'opening' || state === 'closing');
+
+    cpos.x += (ctarget.x - cpos.x) * 0.2;
+    cpos.y += (ctarget.y - cpos.y) * 0.2;
+    cursorEl.style.transform = `translate(${cpos.x}px, ${cpos.y}px)`;
+  }
+  requestAnimationFrame(cursorTick);
   let px = 0, py = 0, raf = 0;
   const paint = () => { raf = 0; pill.style.transform = `translate(${px + 16}px, ${py + 16}px)`; };
 
+  // library: the "Open" pill over a book (the circle cursor takes over once a book is open)
   function pillLabel(target) {
-    if (busy) return null;
-    if (state === 'lib') return target.closest('.book') && !drag.moved ? 'Open' : null;
-    if (state === 'spread') {
-      if (target.closest('.lpage')) return null;
-      return target.closest('.rpage') ? 'Read' : target.closest('.vbook') ? null : 'Back';
-    }
-    if (state === 'full') return 'Back';
-    return null;
+    if (busy || state !== 'lib') return null;
+    return target.closest('.book') && !drag.moved ? 'Open' : null;
   }
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     px = e.clientX; py = e.clientY;
+    ctarget.x = px; ctarget.y = py; inWindow = true;
     if (!raf) raf = requestAnimationFrame(paint);
 
     const label = pillLabel(e.target);
@@ -390,6 +438,7 @@
     }
   });
   document.addEventListener('pointerleave', () => pill.classList.remove('visible'));
+  document.documentElement.addEventListener('mouseleave', () => { inWindow = false; });
   shelf.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || state !== 'lib') return;
     drag.on = true; drag.moved = false; drag.x = e.clientX; drag.left = shelf.scrollLeft;

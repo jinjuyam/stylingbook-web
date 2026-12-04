@@ -155,8 +155,11 @@ body {
 }
 .viewer.on { visibility: visible; pointer-events: auto; }
 .viewer[data-state="full"] { background: var(--bg); }
-.viewer[data-state="spread"], .viewer[data-state="full"] { cursor: none; }
-.viewer .lpage { cursor: default; }
+.viewer.on { cursor: none; }
+.viewer.on.over-header { cursor: pointer; } /* header keeps the normal pointer */
+.vbg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: inherit; }
+.vbg:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
+.vbook[role="button"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
 
 .vpos {
   position: absolute; left: 0; top: 0; width: var(--W); height: var(--H);
@@ -241,3 +244,28 @@ body {
 /* Reduced motion: just a fade to the spread */
 .viewer.rm { opacity: 0; transition: opacity 0.3s ease; }
 .viewer.rm.on { opacity: 1; }
+
+/* Circle cursor while a book is open: red "Open" over the book, dark "Back" outside */
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s ease; will-change: transform;
+}
+.cursor.show { opacity: 1; }
+.cursor.show.busy { opacity: 0.4; }
+.cin {
+  position: absolute; left: -24.5px; top: -24.5px; width: 49px; height: 49px; border-radius: 50%;
+  background: #d2443a; color: #fff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  font: 500 14px/22px var(--font); letter-spacing: -0.28px;
+  transition: background-color 0.25s ease;
+}
+.cursor[data-mode="back"] .cin { background: #241b18; }
+.cursor.bump .cin { animation: cursorBump 0.25s ease; }
+@keyframes cursorBump { 0% { scale: 1; } 40% { scale: 0.85; } 100% { scale: 1; } }
+.lbl { position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap; transition: opacity 0.25s ease; }
+.lbl-open { opacity: 1; }
+.lbl-back { opacity: 0; }
+.cursor[data-mode="back"] .lbl-open { opacity: 0; }
+.cursor[data-mode="back"] .lbl-back { opacity: 1; }
+@media (hover: none) { .cursor { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cursor.bump .cin { animation: none; } .cin, .lbl { transition: none; } }
