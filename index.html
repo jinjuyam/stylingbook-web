@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Styling Book — Kitchenart Library</title>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <header class="header">
@@ -44,7 +44,42 @@
     </div>
   </main>
 
+  <!-- Opened-book viewer: the clicked cover flies to the centre, then swings open -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Styling book" aria-hidden="true" data-state="lib">
+    <button class="back-btn" id="backBtn" type="button">← Library</button>
+    <div class="vpos" id="vpos">
+      <div class="vbook" id="vbook">
+        <div class="vshadow"></div>
+
+        <!-- first leaf under the cover (right page) -->
+        <div class="rpage">
+          <div class="rhead">
+            <p><b>Library</b><br>Exhibition</p>
+            <p>2026<br>Collection</p>
+          </div>
+          <img class="rphoto" alt="" draggable="false">
+          <span class="rfold"></span>
+        </div>
+
+        <!-- front cover: outside = cover art, inside (back) = left page -->
+        <div class="cover">
+          <div class="face front"><img class="cimg" alt="" draggable="false"></div>
+          <div class="face back lpage">
+            <img class="llogo" src="assets/logo.svg" alt="Kitchenart">
+            <p class="lkicker"></p>
+            <h2 class="ltitle"></h2>
+            <p class="lko"></p>
+            <dl class="linfo">
+              <div><dt>Issue</dt><dd class="lno"></dd></div>
+              <div><dt>On the table</dt><dd class="lset"></dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="cursor-pill" id="pill" aria-hidden="true">Open</div>
-  <script src="main.js?v=8"></script>
+  <script src="main.js?v=10"></script>
 </body>
 </html>
