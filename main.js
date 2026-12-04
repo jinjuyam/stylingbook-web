@@ -9,8 +9,9 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const viewer = document.getElementById('viewer');
-  const vpos = document.getElementById('vpos');
-  const backBtn = document.getElementById('backBtn');
+  const vposes = [...viewer.querySelectorAll('.vpos')];   // [page layer, cover layer] move together
+  const vbooks = [...viewer.querySelectorAll('.vbook')];
+  const cover = viewer.querySelector('.cover');
   const $ = (sel) => viewer.querySelector(sel);
 
   const RATIO = 426 / 646; // cover width / height
@@ -18,10 +19,10 @@
   const BOTTOM_MARGIN = 24;
 
   const THEMES = [
-    { lines: ['Warm', 'Wood'],     ko: '따뜻한 우드 주방',   no: 'No.1', paper: '#eae3cf', edge: '#cdb27c' },
-    { lines: ['Sage', 'Green'],    ko: '싱그러운 그린 주방', no: 'No.2', paper: '#e6e8d2', edge: '#a9be72' },
-    { lines: ['Clean', 'White'],   ko: '깨끗한 화이트 주방', no: 'No.3', paper: '#f0eee6', edge: '#d9d6cb' },
-    { lines: ['Quiet', 'Charcoal'], ko: '차분한 차콜 주방',  no: 'No.4', paper: '#e4e2db', edge: '#5b5b59' },
+    { lines: ['Warm', 'Wood'],      ko: '따뜻한 우드 주방',   no: 'No.1', paper: '#eae3cf' },
+    { lines: ['Sage', 'Green'],     ko: '싱그러운 그린 주방', no: 'No.2', paper: '#e6e8d2' },
+    { lines: ['Clean', 'White'],    ko: '깨끗한 화이트 주방', no: 'No.3', paper: '#f0eee6' },
+    { lines: ['Quiet', 'Charcoal'], ko: '차분한 차콜 주방',   no: 'No.4', paper: '#e4e2db' },
   ];
 
   /* state: lib | opening | spread | full | closing */
@@ -97,8 +98,38 @@
   updateCentered();
 
   /* =================================================================
-     Viewer geometry
+     One timeline for the whole open / close motion
+       T = p * 1.2s
+       0   – 0.5s   other books drop out, title fades, the chosen book is
+                    pulled up, flies to the centre and grows (tilts -8deg
+                    on the way, back to 0)
+       0.35 – 1.2s  cover swings -180deg about the spine, lifting 20px
+                    mid-way; the book slides right by half a page so the
+                    spread ends up centred; shadows follow the angle
+     Closing is the same timeline played backwards.
      ================================================================= */
+  const DUR = 1200;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function bezier(x1, y1, x2, y2) {
+    const X = (m) => 3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m;
+    const Y = (m) => 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m;
+    return (t) => {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (X(m) < t) lo = m; else hi = m; }
+      return Y((lo + hi) / 2);
+    };
+  }
+  const E_FLY = bezier(0.22, 1, 0.36, 1);
+  const E_OPEN = bezier(0.6, 0.05, 0.25, 1);
+  const E_FULL = bezier(0.65, 0, 0.35, 1);
+
+  /* geometry of the viewer book (measured when it opens / on resize) */
+  let g = null;
+
   function layout() {
     const vw = innerWidth, vh = innerHeight;
     let H, top;
@@ -107,7 +138,7 @@
       top = Math.max(70, (vh - H) / 2 + 12);
     } else {
       const t = titleRow.getBoundingClientRect();
-      const top0 = Math.min(246, t.bottom + 66);           // spread top in the Figma frame
+      const top0 = Math.min(246, t.bottom + 66);
       const avail = vh - top0 - 30;
       H = Math.max(240, Math.min(vh * 0.75, avail, (vw * 0.88) / (2 * RATIO)));
       top = top0 + Math.max(0, (avail - H) / 2);
@@ -116,20 +147,84 @@
     viewer.style.setProperty('--W', W + 'px');
     viewer.style.setProperty('--H', H + 'px');
     viewer.style.setProperty('--u', W / 426 + 'px');
-    return { vw, vh, W, H, top };
+    return { vw, vh, W, H, top, cx: (vw - W) / 2 };
   }
 
-  const tf = (x, y, s) => `translate(${x}px, ${y}px) scale(${s})`;
-  const poseCentered = (L) => tf((L.vw - L.W) / 2, L.top, 1);
-  function poseFull(L) {
-    // scale about the spine (x = W/2, y = H/2) so the spread fills the window
-    const s = phone.matches ? Math.min(L.vw / L.W, L.vh / L.H) : Math.min(L.vw / (2 * L.W), L.vh / L.H);
-    return tf(L.vw / 2 - (s * L.W) / 2, L.vh / 2 - (s * L.H) / 2, s);
-  }
-  const poseAtBook = (L, i) => {
+  function measureBook(i) {
     const r = books[i].querySelector('img').getBoundingClientRect();
-    return tf(r.left, r.top, r.width / L.W);
-  };
+    return { x0: r.left, y0: r.top, s0: r.width / g.W };
+  }
+
+  function fullPose() {
+    // scale about the spine so the spread fills the window
+    const s = phone.matches ? Math.min(g.vw / g.W, g.vh / g.H) : Math.min(g.vw / (2 * g.W), g.vh / g.H);
+    return { s, x: g.vw / 2 - (s * g.W) / 2, y: g.vh / 2 - (s * g.H) / 2 };
+  }
+
+  let startOpacity = [];
+
+  let curP = 0, curF = 0;
+  function render(p, f = 0) {
+    curP = p; curF = f;
+    const T = (p * DUR) / 1000;
+    const e1 = E_FLY(clamp(T / 0.5));
+    const e2 = E_OPEN(clamp((T - 0.35) / 0.85));
+    const arc = Math.sin(Math.PI * e1);
+
+    // --- the book: fly to the centre, tilt, grow
+    let x = lerp(g.x0, g.cx, e1);
+    let y = lerp(g.y0, g.top, e1) - 26 * arc;
+    let s = lerp(g.s0, 1, e1);
+    if (f > 0) {
+      const F = fullPose(), ef = E_FULL(f);
+      x = lerp(x, F.x, ef); y = lerp(y, F.y, ef); s = lerp(s, F.s, ef);
+    }
+    const tilt = phone.matches ? 0 : -8 * arc;
+    const poseTf =
+      `translate(${x}px, ${y}px) scale(${s}) translate(${g.W / 2}px, ${g.H / 2}px) rotateY(${tilt}deg) translate(${-g.W / 2}px, ${-g.H / 2}px)`;
+    vposes.forEach((el) => { el.style.transform = poseTf; });
+
+    // --- the cover swings open about the spine; the book recentres by half a page
+    if (phone.matches) {
+      vbooks.forEach((el) => { el.style.transform = 'none'; });
+      cover.style.transform = `translateX(${-135 * e2}%)`;
+      cover.style.opacity = String(1 - e2);
+    } else {
+      const shiftTf = `translateX(${(g.W / 2) * e2}px)`;
+      vbooks.forEach((el) => { el.style.transform = shiftTf; });
+      cover.style.transform = `translateZ(${20 * Math.sin(Math.PI * e2)}px) rotateY(${-180 * e2}deg)`;
+      cover.style.opacity = '';
+    }
+
+    // --- light and shadow follow the angle (darkest at 90deg, gone at the end)
+    viewer.style.setProperty('--open', e2.toFixed(4));
+    viewer.style.setProperty('--cs', (0.9 * Math.sin(Math.PI * e2)).toFixed(4));
+    viewer.style.setProperty('--fs', clamp(e2 * 2).toFixed(4));
+    viewer.style.setProperty('--bs', clamp(2 * (1 - e2)).toFixed(4));
+
+    // --- everything else leaves
+    books.forEach((b, n) => {
+      if (n === current) return;
+      b.style.transform = `translateY(${120 * e1}%)`;
+      b.style.opacity = String((startOpacity[n] ?? 1) * (1 - e1));
+    });
+    titleRow.style.opacity = String(1 - e1);
+  }
+
+  /* ---- tween helpers (rAF) ---- */
+  let rafId = 0;
+  function tween(from, to, ms, onFrame, done) {
+    cancelAnimationFrame(rafId);
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = ms ? clamp((now - t0) / ms) : 1;
+      onFrame(from + (to - from) * k);
+      if (k < 1) rafId = requestAnimationFrame(step);
+      else if (done) done();
+    };
+    rafId = requestAnimationFrame(step);
+  }
+  const setState = (s) => { state = s; viewer.dataset.state = s; };
 
   function fill(i) {
     const t = THEMES[i];
@@ -141,97 +236,96 @@
     $('.lno').textContent = t.no;
     $('.lset').textContent = '3 Pieces Set';
     viewer.style.setProperty('--paper', t.paper);
-    viewer.style.setProperty('--edge', t.edge);
   }
 
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduce.matches ? Math.min(ms, 320) : ms));
-  const setState = (s) => { state = s; viewer.dataset.state = s; };
+  function prepare(i) {
+    current = i;
+    fill(i);
+    g = layout();
+    Object.assign(g, measureBook(i));
+    startOpacity = books.map((b) => parseFloat(getComputedStyle(b).opacity) || 1);
+    viewer.classList.toggle('rm', reduce.matches);
+    viewer.classList.add('on');
+    viewer.setAttribute('aria-hidden', 'false');
+    books[i].classList.add('is-chosen'); // the viewer copy takes its place
+    wrap.classList.add('is-open');       // books animate via render()
+  }
+
+  function cleanup() {
+    viewer.classList.remove('on', 'rm');
+    viewer.setAttribute('aria-hidden', 'true');
+    books.forEach((b) => { b.style.transform = ''; b.style.opacity = ''; });
+    titleRow.style.opacity = '';
+    books[current].classList.remove('is-chosen');
+    wrap.classList.remove('is-open');
+  }
 
   /* =================================================================
      Open / close
      ================================================================= */
-  async function openBook(i) {
+  function openBook(i) {
     if (busy || state !== 'lib') return;
-    busy = true; current = i;
+    busy = true;
     pill.classList.remove('visible');
-    fill(i);
-    const L = layout();
-
-    viewer.classList.toggle('rm', reduce.matches);
-    viewer.dataset.dir = 'fwd';
-    vpos.style.transition = 'none';
-    vpos.style.transform = reduce.matches ? poseCentered(L) : poseAtBook(L, i); // start exactly over the clicked book
-    viewer.classList.add('on');
-    viewer.setAttribute('aria-hidden', 'false');
+    prepare(i);
     setState('opening');
 
-    books[i].classList.add('is-chosen');   // hide the shelf copy; the viewer copy takes over
-    wrap.classList.add('is-open');         // other books drop out
-    void vpos.offsetWidth;                 // commit the start pose
-    vpos.style.transition = '';
-
-    // the start pose was committed by the reflow above, so these now transition
-    vpos.style.transform = poseCentered(L);
-    viewer.classList.add('open');
-
-    await wait(1400);
-    setState('spread');
-    viewer.classList.add('ui');
-    busy = false;
-    backBtn.focus({ preventScroll: true });
+    const finish = () => { setState('spread'); busy = false; };
+    if (reduce.matches) {
+      render(1);
+      setTimeout(finish, 320);
+    } else {
+      render(0);
+      tween(0, 1, DUR, (p) => render(p), finish);
+    }
   }
 
-  async function toFull() {
+  function toFull() {
     if (busy || state !== 'spread') return;
     busy = true;
     pill.classList.remove('visible');
-    viewer.dataset.dir = 'full';
     setState('full');
-    vpos.style.transform = poseFull(layout());
-    await wait(800);
-    busy = false;
+    tween(0, 1, 800, (f) => render(1, f), () => { busy = false; });
   }
 
-  async function toSpread() {
-    viewer.dataset.dir = 'full';
+  function fromFull(done) {
     setState('spread');
-    vpos.style.transform = poseCentered(layout());
-    await wait(800);
+    tween(1, 0, 800, (f) => render(1, f), done);
   }
 
-  async function closeBook() {
+  function closeBook() {
     if (busy || (state !== 'spread' && state !== 'full')) return;
     busy = true;
     pill.classList.remove('visible');
-    if (state === 'full') await toSpread();
 
-    setState('closing');
-    viewer.classList.remove('ui');
-    viewer.dataset.dir = 'rev';
-    const L = layout();
-    viewer.classList.remove('open');                 // 0–.7s  cover closes
-    vpos.style.transform = poseAtBook(L, current);   // .7–1.2s book returns to its slot
+    const run = () => {
+      setState('closing');
+      Object.assign(g, measureBook(current)); // where the book has to land
+      const finish = () => {
+        cleanup();
+        setState('lib');
+        busy = false;
+        // release the frozen hover; re-apply it if the pointer is over a book
+        const b = books[current];
+        active = -2;
+        setActive(-1);
+        if (!phone.matches) {
+          const hit = document.elementFromPoint(px, py);
+          const over = hit && hit.closest ? hit.closest('.book') : null;
+          if (over) setActive(books.indexOf(over));
+        }
+        if (openedByKeyboard) b.focus({ preventScroll: true });
+        updateCentered();
+      };
+      if (reduce.matches) {
+        viewer.classList.remove('on');
+        setTimeout(finish, 320);
+      } else {
+        tween(1, 0, DUR, (p) => render(p), finish); // the same timeline, backwards
+      }
+    };
 
-    setTimeout(() => wrap.classList.remove('is-open'), reduce.matches ? 0 : 1000); // 1.0s others rise
-    await wait(1400);
-
-    const b = books[current];
-    viewer.classList.remove('on');
-    viewer.setAttribute('aria-hidden', 'true');
-    b.classList.remove('is-chosen');
-    setState('lib');
-    busy = false;
-
-    // release the frozen hover state, then re-apply it if the pointer is over a book
-    active = -2;
-    setActive(-1);
-    if (!phone.matches) {
-      const hit = document.elementFromPoint(px, py);
-      const over = hit && hit.closest ? hit.closest('.book') : null;
-      if (over) setActive(books.indexOf(over));
-    }
-    if (openedByKeyboard) b.focus({ preventScroll: true });
-    updateCentered();
+    if (state === 'full') fromFull(run); else run();
   }
 
   window.addEventListener('keydown', (e) => {
@@ -240,12 +334,11 @@
 
   viewer.addEventListener('click', (e) => {
     if (busy) return;
-    if (e.target.closest('.back-btn')) { closeBook(); return; }
     if (state === 'spread') {
       if (e.target.closest('.rpage')) toFull();           // "Read"
-      else if (!e.target.closest('.vbook')) closeBook();  // "Back" (outside the book)
+      else if (!e.target.closest('.vbook')) closeBook();  // "Back": outside the book
     } else if (state === 'full') {
-      toSpread();                                          // "Back" from full view
+      fromFull(() => {});                                  // "Back" from full view
     }
   });
 
@@ -256,12 +349,9 @@
       updateCentered();
       return;
     }
-    if (busy) return;
-    const L = layout();
-    vpos.style.transition = 'none';
-    vpos.style.transform = state === 'full' ? poseFull(L) : poseCentered(L);
-    void vpos.offsetWidth;
-    vpos.style.transition = '';
+    const keep = { x0: g.x0, y0: g.y0, s0: g.s0 };
+    g = Object.assign(layout(), keep);
+    render(curP, curF); // re-render the current moment of the timeline at the new size
   });
 
   /* =================================================================
@@ -275,7 +365,7 @@
     if (busy) return null;
     if (state === 'lib') return target.closest('.book') && !drag.moved ? 'Open' : null;
     if (state === 'spread') {
-      if (target.closest('.back-btn') || target.closest('.lpage')) return null;
+      if (target.closest('.lpage')) return null;
       return target.closest('.rpage') ? 'Read' : target.closest('.vbook') ? null : 'Back';
     }
     if (state === 'full') return 'Back';
@@ -321,4 +411,15 @@
       openBook(i);
     });
   });
+
+  /* ---- dev hook: ?seek=0.5[&book=2][&full=0.5] freezes the timeline at a moment (for screenshots) ---- */
+  const q = new URLSearchParams(location.search);
+  if (q.has('seek')) {
+    setTimeout(() => {
+      const i = Number(q.get('book') || 0);
+      prepare(i);
+      setState(Number(q.get('seek')) >= 1 ? 'spread' : 'opening');
+      render(clamp(Number(q.get('seek'))), clamp(Number(q.get('full') || 0)));
+    }, 400);
+  }
 })();

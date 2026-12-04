@@ -131,62 +131,53 @@ body {
 }
 
 /* ===================================================================
-   Opened-book viewer (click a book)
-   Timeline (fwd): others exit 0-.4s, book flies to centre .2-.7s,
-   cover swings open .7-1.4s.  Reverse: cover closes, book returns, others rise.
+   Opened-book viewer. Everything is driven by main.js as one timeline
+   (render(p)), so opening and closing are the same motion played
+   forwards / backwards: the cover is a real two-sided leaf whose back
+   becomes the left page.
    =================================================================== */
-.books.is-open .book:not(.is-chosen) {
-  transform: translateY(120%); opacity: 0;
-  transition: transform 0.4s var(--ease), opacity 0.4s var(--ease);
-}
+.books.is-open .book { transition: none !important; }
 .book.is-chosen { visibility: hidden; }
 
 .viewer {
-  --flip: cubic-bezier(0.65, 0, 0.35, 1);
-  --paper: #eae3cf; --edge: #cdb27c;
-  --W: 400px; --H: 606px; --u: 1px; /* set by main.js; --u = one design unit (W/426) */
+  --paper: #eae3cf;
+  --line: color-mix(in srgb, var(--paper) 80%, #8b7340);  /* 1.5px paper edge */
+  --d1: color-mix(in srgb, var(--paper) 90%, #6b5a30);    /* page-thickness layers */
+  --d2: color-mix(in srgb, var(--paper) 82%, #6b5a30);
+  --d3: color-mix(in srgb, var(--paper) 72%, #6b5a30);
+  --W: 400px; --H: 606px; --u: 1px;                       /* set by main.js; --u = W/426 */
+  --open: 0; --cs: 0; --fs: 0; --bs: 1;                   /* per-frame, set by main.js */
   position: fixed; inset: 0; z-index: 20;
   visibility: hidden; pointer-events: none;
-  perspective: 2200px; perspective-origin: 50% 50%;
+  perspective: 1800px; perspective-origin: 50% 50%;
   background: transparent;
-  transition: background 0.6s var(--ease);
+  transition: background 0.5s ease;
 }
 .viewer.on { visibility: visible; pointer-events: auto; }
 .viewer[data-state="full"] { background: var(--bg); }
 .viewer[data-state="spread"], .viewer[data-state="full"] { cursor: none; }
-.viewer .lpage, .viewer .back-btn { cursor: default; }
-
-/* per-direction timing */
-.viewer[data-dir="fwd"]  { --pd: .5s; --pdl: .2s; --bd: .7s; --bdl: .7s; --fsdl: .7s;  --bsdl: 1.05s; }
-.viewer[data-dir="rev"]  { --pd: .5s; --pdl: .7s; --bd: .7s; --bdl: 0s;  --fsdl: .35s; --bsdl: 0s; }
-.viewer[data-dir="full"] { --pd: .8s; --pdl: 0s; }
+.viewer .lpage { cursor: default; }
 
 .vpos {
   position: absolute; left: 0; top: 0; width: var(--W); height: var(--H);
-  transform-origin: 0 0; transform-style: preserve-3d;
-  transition: transform var(--pd, .5s) var(--ease) var(--pdl, 0s);
-  will-change: transform;
+  transform-origin: 0 0; transform-style: preserve-3d; will-change: transform;
 }
-.vbook {
-  position: absolute; inset: 0; transform-style: preserve-3d;
-  transition: transform var(--bd, .7s) var(--flip) var(--bdl, 0s);
-}
-.viewer.open .vbook { transform: translateX(calc(var(--W) / 2)); } /* spine ends up at screen centre */
+.vbook { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 
-.vshadow {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
-  transform: translateZ(-2px);
-  transition: left var(--bd, .7s) var(--flip) var(--bdl, 0s), width var(--bd, .7s) var(--flip) var(--bdl, 0s);
-}
-.viewer.open .vshadow { left: -100%; width: 200%; }
-
-/* right page = first leaf (photo) */
-.rpage {
-  position: absolute; inset: 0; transform: translateZ(-1px);
-  display: flex; flex-direction: column; overflow: hidden;
+/* paper edge + thickness, shared by both pages (identical colour and brightness) */
+.rpage, .back {
   background: var(--paper);
-  border: calc(5 * var(--u)) solid var(--edge); border-left: 0;
+  border: 1.5px solid var(--line);
+  box-shadow:
+    0 1px 0 var(--d1), 0 2px 0 var(--d2), 0 3px 0 var(--d3),
+    0 30px 60px rgba(0, 0, 0, calc(0.15 * var(--open)));
+}
+
+/* right page: first leaf, lying under the cover from the start */
+.rpage {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  border-left: 0;
 }
 .rhead {
   display: flex; justify-content: space-between;
@@ -195,44 +186,40 @@ body {
 }
 .rhead p:last-child { padding-right: calc(8 * var(--u)); }
 .rphoto { flex: 1; min-height: 0; margin: 0 calc(14 * var(--u)) calc(42 * var(--u)) 0; object-fit: cover; display: block; }
-.rfold { position: absolute; top: 0; bottom: 0; left: 0; width: 9%; pointer-events: none;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0)); }
+.rfold { /* spine: soft gradient, 0.12 at the fold -> 0 */
+  position: absolute; top: 0; bottom: 0; left: 0; width: 8%; pointer-events: none;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0));
+}
+.rpage::after { /* shadow the lifted cover casts on this page */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--cs);
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 75%);
+}
 
-/* cover: hinges on its left edge */
-.cover {
-  position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d;
-  transition: transform var(--bd, .7s) var(--flip) var(--bdl, 0s);
-}
-.viewer.open .cover { transform: rotateY(-180deg); }
+/* cover: one leaf, two faces, hinged on its left edge (the spine) */
+.cover { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; will-change: transform; }
 .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.front { box-shadow: 0 30px 60px rgba(0, 0, 0, calc(0.15 * (1 - var(--open)))); }
 .front img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
-.front::after { /* darkens as the cover turns away */
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+.front::after { /* darkens as it turns away */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--fs);
   background: linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 85%);
-  transition: opacity .35s linear var(--fsdl, .7s);
 }
-.viewer.open .front::after { opacity: 1; }
 
 /* inside of the cover = left page */
 .back {
   transform: rotateY(180deg);
   display: flex; flex-direction: column;
   padding: calc(40 * var(--u)) calc(34 * var(--u)) calc(32 * var(--u)) calc(44 * var(--u));
-  background: var(--paper);
-  border: calc(5 * var(--u)) solid var(--edge); border-right: 0;
-  color: #231815;
+  border-right: 0; color: #231815;
 }
-.back::before { /* fold shadow at the spine */
-  content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 9%; pointer-events: none;
+.back::before { /* spine */
+  content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 8%; pointer-events: none;
   background: linear-gradient(to left, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0));
 }
-.back::after { /* paper-turn shade, fades out as the cover lands */
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 1;
+.back::after { /* paper-turn shade, gone once the cover has landed */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--bs);
   background: linear-gradient(to left, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 75%);
-  transition: opacity .35s linear var(--bsdl, 0s);
 }
-.viewer.open .back::after { opacity: 0; }
-
 .llogo { width: calc(88 * var(--u)); height: auto; display: block; }
 .lkicker { margin-top: calc(26 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1.4; color: rgba(35, 24, 21, 0.55); }
 .ltitle { margin-top: auto; font-weight: 500; font-size: calc(68 * var(--u)); line-height: 0.94; letter-spacing: calc(-2.9 * var(--u)); }
@@ -245,28 +232,12 @@ body {
 .linfo dt { font-size: calc(10.5 * var(--u)); color: rgba(35, 24, 21, 0.55); }
 .linfo dd { margin-top: calc(3 * var(--u)); font-size: calc(11.5 * var(--u)); font-weight: 500; }
 
-.back-btn {
-  position: absolute; left: 215px; top: 24px; z-index: 2;
-  padding: 8px 14px; border: 0; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.6); color: var(--nav);
-  font: 500 14px/1 var(--font); letter-spacing: -0.2px;
-  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
-}
-.viewer.ui .back-btn { opacity: 1; pointer-events: auto; }
-.back-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-/* Phones: no 3D swing — the cover just slides off to the left */
+/* Phones: no 3D swing, the cover slides off to the left (driven by main.js) */
 @media (max-width: 768px) {
   .viewer { perspective: none; }
-  .viewer.open .vbook { transform: none; }
-  .viewer.open .vshadow { left: 0; width: 100%; }
-  .viewer.open .cover { transform: translateX(-135%); opacity: 0; }
-  .cover { transition: transform var(--bd, .7s) var(--flip) var(--bdl, 0s), opacity .4s ease var(--bdl, 0s); }
   .back { display: none; }
-  .back-btn { left: auto; right: 20px; top: 14px; }
 }
 
-/* Reduced motion: no flight / swing, just a fade to the spread */
+/* Reduced motion: just a fade to the spread */
 .viewer.rm { opacity: 0; transition: opacity 0.3s ease; }
 .viewer.rm.on { opacity: 1; }
-.viewer.rm * { transition: none !important; }
