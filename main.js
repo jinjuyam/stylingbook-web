@@ -2,7 +2,6 @@
   const root = document.documentElement;
   const shelf = document.getElementById('shelf');
   const wrap = document.getElementById('books');
-  const pill = document.getElementById('pill');
   const books = [...wrap.querySelectorAll('.book')];
   const titleRow = document.querySelector('.title-row');
   const phone = window.matchMedia('(max-width: 768px)');
@@ -266,7 +265,6 @@
   function openBook(i) {
     if (busy || state !== 'lib') return;
     busy = true;
-    pill.classList.remove('visible');
     prepare(i);
     setState('opening');
 
@@ -283,7 +281,6 @@
   function toFull() {
     if (busy || state !== 'spread') return;
     busy = true;
-    pill.classList.remove('visible');
     setState('full');
     tween(0, 1, 800, (f) => render(1, f), () => { busy = false; });
   }
@@ -296,7 +293,6 @@
   function closeBook() {
     if (busy || (state !== 'spread' && state !== 'full')) return;
     busy = true;
-    pill.classList.remove('visible');
 
     const run = () => {
       setState('closing');
@@ -361,7 +357,7 @@
   });
 
   /* =================================================================
-     Cursor pill + drag (mouse)
+     Drag (mouse) + circle cursor
      ================================================================= */
   const drag = { on: false, x: 0, left: 0, moved: false };
 
@@ -410,34 +406,21 @@
     cursorEl.style.transform = `translate(${cpos.x}px, ${cpos.y}px)`;
   }
   requestAnimationFrame(cursorTick);
-  let px = 0, py = 0, raf = 0;
-  const paint = () => { raf = 0; pill.style.transform = `translate(${px + 16}px, ${py + 16}px)`; };
-
-  // library: the "Open" pill over a book (the circle cursor takes over once a book is open)
-  function pillLabel(target) {
-    if (busy || state !== 'lib') return null;
-    return target.closest('.book') && !drag.moved ? 'Open' : null;
-  }
+  let px = 0, py = 0;
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     px = e.clientX; py = e.clientY;
     ctarget.x = px; ctarget.y = py; inWindow = true;
-    if (!raf) raf = requestAnimationFrame(paint);
-
-    const label = pillLabel(e.target);
-    if (label) pill.textContent = label;
-    pill.classList.toggle('visible', !!label);
 
     if (drag.on) {
       const dx = e.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) > 5) {
-        drag.moved = true; shelf.classList.add('dragging'); pill.classList.remove('visible');
+        drag.moved = true; shelf.classList.add('dragging');
       }
       if (drag.moved) shelf.scrollLeft = drag.left - dx;
     }
   });
-  document.addEventListener('pointerleave', () => pill.classList.remove('visible'));
   document.documentElement.addEventListener('mouseleave', () => { inWindow = false; });
   shelf.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || state !== 'lib') return;

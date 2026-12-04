@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Styling Book — Kitchenart Library</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <header class="header">
@@ -85,10 +85,12 @@
 
   <!-- circle cursor used while a book is open (decorative) -->
   <div class="cursor" id="cursor" aria-hidden="true">
-    <div class="cin"><span class="lbl lbl-open">Open</span><span class="lbl lbl-back">Back</span></div>
+    <div class="cin">
+      <span class="disc disc-open"></span><span class="disc disc-back"></span>
+      <span class="lbl lbl-open">Open</span><span class="lbl lbl-back">Back</span>
+    </div>
   </div>
 
-  <div class="cursor-pill" id="pill" aria-hidden="true">Open</div>
-  <script src="main.js?v=13"></script>
+  <script src="main.js?v=14"></script>
 </body>
 </html>
