@@ -1,5 +1,4 @@
 (() => {
-  const SCALE = 1.08;
   const root = document.documentElement;
   const shelf = document.getElementById('shelf');
   const wrap = document.getElementById('books');
@@ -7,7 +6,6 @@
   const books = [...wrap.querySelectorAll('.book')];
   const phone = window.matchMedia('(max-width: 768px)');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  root.style.setProperty('--scale', SCALE);
 
   /* ---- active book: enlarge one, push neighbours outward ---- */
   let active = -1;
@@ -15,11 +13,15 @@
     if (i === active) return;
     active = i;
     wrap.classList.toggle('has-active', i >= 0);
-    if (i >= 0) wrap.style.setProperty('--push', (books[i].offsetWidth * (SCALE - 1)) / 2 + 'px');
+    if (i >= 0) {
+      // lift just enough that the whole book (plus 40px) is inside the window; at least 24px
+      const bottom = shelf.getBoundingClientRect().top + books[i].offsetTop + books[i].offsetHeight;
+      const room = parseFloat(getComputedStyle(wrap).paddingTop) - 8;
+      const lift = Math.min(room, Math.max(24, bottom - innerHeight + 40));
+      wrap.style.setProperty('--lift', lift + 'px');
+    }
     books.forEach((b, n) => {
       b.classList.toggle('is-active', n === i);
-      b.classList.toggle('is-before', i >= 0 && n < i);
-      b.classList.toggle('is-after', i >= 0 && n > i);
     });
   }
 

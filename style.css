@@ -54,7 +54,7 @@ body {
 
 /* Shelf: scrolls horizontally; the books' tops line up at y=302 (label) / 328 (cover) */
 .shelf {
-  position: absolute; left: 0; right: 0; top: 230px; bottom: 0;
+  position: absolute; left: 0; right: 0; top: 110px; bottom: 0;
   overflow-x: auto; overflow-y: hidden;
   scrollbar-width: none;
   cursor: grab; z-index: 2;
@@ -65,7 +65,7 @@ body {
 .books {
   display: flex; align-items: flex-start; gap: var(--gap);
   width: max-content;
-  padding: 72px 120px 0 321px;
+  padding: 192px 120px 0 321px; /* wrapper top = 110 + 192 = 302 */
 }
 
 .book {
@@ -92,10 +92,9 @@ body {
 .book:focus-visible img { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 .books.has-active .book { opacity: 0.85; }
-.books .book.is-active { opacity: 1; z-index: 3; transform: scale(var(--scale)); }
-.books .book.is-active img { box-shadow: 0 12px 28px rgba(36, 40, 58, 0.14); }
-.books .book.is-before { transform: translateX(calc(var(--push, 0px) * -1)); }
-.books .book.is-after  { transform: translateX(var(--push, 0px)); }
+/* hovered book slides up out of the shelf (no zoom) so its cut-off bottom is revealed */
+.books .book.is-active { opacity: 1; z-index: 3; transform: translateY(calc(var(--lift, 0px) * -1)); }
+.books .book.is-active img { box-shadow: 0 14px 32px rgba(36, 40, 58, 0.16); }
 
 /* Cursor pill */
 .cursor-pill {
@@ -119,8 +118,8 @@ body {
   .title-row { left: 20px; top: 84px; flex-direction: column; gap: 4px; }
   .title { font-size: 44px; letter-spacing: -0.9px; }
   .subtitle { padding-block: 0; font-size: 15px; line-height: 19px; }
-  .shelf { top: 190px; scroll-snap-type: x mandatory; cursor: auto; }
-  .books { --gap: 24px; padding: 40px calc(50vw - 110px) 0; }
+  .shelf { top: 150px; scroll-snap-type: x mandatory; cursor: auto; }
+  .books { --gap: 24px; padding: 80px calc(50vw - 110px) 0; }
   .book { width: 220px; scroll-snap-align: center; cursor: pointer; }
   .book img { width: 220px; height: 334px; }
   .cursor-pill { display: none; }
