@@ -125,6 +125,7 @@
   const E_FLY = bezier(0.22, 1, 0.36, 1);
   const E_OPEN = bezier(0.6, 0.05, 0.25, 1);
   const E_FULL = bezier(0.65, 0, 0.35, 1);
+  const E_FV = bezier(0.76, 0, 0.24, 1);
 
   /* geometry of the viewer book (measured when it opens / on resize) */
   let g = null;
@@ -174,7 +175,7 @@
     let x = lerp(g.x0, g.cx, e1);
     let y = lerp(g.y0, g.top, e1) - 26 * arc;
     let s = lerp(g.s0, 1, e1);
-    if (f > 0) {
+    if (f > 0 && !useFv()) {
       const F = fullPose(), ef = E_FULL(f);
       x = lerp(x, F.x, ef); y = lerp(y, F.y, ef); s = lerp(s, F.s, ef);
     }
@@ -208,6 +209,96 @@
       b.style.opacity = String((startOpacity[n] ?? 1) * (1 - e1));
     });
     titleRow.style.opacity = String(1 - e1);
+
+    renderFv(f);
+  }
+
+  /* =================================================================
+     Full view (Warm Wood): the spread box grows to the window, FLIP-style:
+     real left/top/width/height + font sizes, never scale
+     ================================================================= */
+  const fview = document.getElementById('fview');
+  const noise = document.getElementById('noise');
+  const headerEl = document.querySelector('.header');
+  const FV_MS = 900;
+  const NOISE = 0.05;
+  const useFv = () => current === 0 && !phone.matches;
+  let fvm = null;
+
+  function measureFv() {
+    const R = (sel) => viewer.querySelector(sel).getBoundingClientRect();
+    const S = (sel) => parseFloat(getComputedStyle(viewer.querySelector(sel)).fontSize);
+    const u = g.W / 426, vw = innerWidth, vh = innerHeight;
+    const fx = vw / 1440, fy = vh / 900, fu = Math.min(fx, fy);
+    const t = (sel, lh0, l1, t1, fs1, lh1) => {
+      const r = R(sel);
+      return { a: { l: r.left, t: r.top, fs: S(sel), lh: lh0 }, b: { l: l1, t: t1, fs: fs1, lh: lh1 } };
+    };
+    const li = R('.linfo');
+    const c1 = R('.linfo > div:nth-child(1)'), c2 = R('.linfo > div:nth-child(2)');
+    const dt = S('.linfo dt'), dd = S('.linfo dd');
+    const ph = R('.rphoto');
+    return {
+      c: { l: g.cx - g.W / 2, t: g.top, w: 2 * g.W, h: g.H },
+      kick: t('.lkicker', 1.4, 60 * fx, 124 * fy, 20 * fu, 1.2),
+      title: t('.ltitle', 0.94, 60 * fx, 444 * fy, 124 * fu, 110 / 124),
+      ko: t('.lko', 1.4, 60 * fx, 676 * fy, 18 * fu, 24 / 18),
+      line: { a: { l: li.left, t: li.top, w: li.width }, b: { l: 60 * fx, t: 780 * fy, w: 610 * fx } },
+      i1: { a: { l: c1.left, t: c1.top, dt, dd, gap: 3 * u }, b: { l: 60 * fx, t: 808 * fy, dt: 14 * fu, dd: 14 * fu, gap: 6 * fu } },
+      i2: { a: { l: c2.left, t: c2.top, dt, dd, gap: 3 * u }, b: { l: 301 * fx, t: 808 * fy, dt: 14 * fu, dd: 14 * fu, gap: 6 * fu } },
+      photo: { a: { l: ph.left, t: ph.top, r: ph.right, b: ph.bottom }, b: { l: (vw * 730) / 1440, t: 84, r: vw, b: vh } },
+    };
+  }
+
+  function setNoise(k) { // k: 0 = normal grain, 1 = hidden (full view)
+    noise.style.opacity = String(NOISE * (1 - k));
+    noise.classList.toggle('off', k >= 1);
+  }
+
+  function renderFv(f) {
+    if (!(f > 0) || !useFv() || !fvm) {
+      fview.style.display = 'none';
+      headerEl.style.zIndex = '';
+      vposes.forEach((el) => { el.style.opacity = ''; });
+      setNoise(f > 0 ? E_FULL(f) : 0);
+      return;
+    }
+    const m = fvm, ef = E_FV(f), vw = innerWidth, vh = innerHeight;
+    setNoise(ef);
+    const L = m.c.l * (1 - ef), T = m.c.t * (1 - ef);
+    const set = (el, o) => Object.assign(el.style, o);
+    set(fview, { display: 'block', left: L + 'px', top: T + 'px', width: lerp(m.c.w, vw, ef) + 'px', height: lerp(m.c.h, vh, ef) + 'px' });
+    const k = reduce.matches ? 1 : clamp(f * 10); // quick hand-over from the real spread
+    fview.style.opacity = String(k);
+    vposes.forEach((el) => { el.style.opacity = String(1 - k); });
+    headerEl.style.zIndex = '30'; // the site header stays on top of the growing page
+    const ch = (a, b) => Math.round(lerp(a, b, ef));
+    fview.style.background = 'rgb(' + ch(234, 239) + ', ' + ch(227, 232) + ', ' + ch(207, 211) + ')';
+    fview.style.setProperty('--fe', (1 - ef).toFixed(4));
+
+    const text = (sel, it) => {
+      set(fview.querySelector(sel), {
+        left: lerp(it.a.l, it.b.l, ef) - L + 'px', top: lerp(it.a.t, it.b.t, ef) - T + 'px',
+        fontSize: lerp(it.a.fs, it.b.fs, ef) + 'px', lineHeight: String(lerp(it.a.lh, it.b.lh, ef)),
+      });
+    };
+    text('.fk', m.kick); text('.fh', m.title); text('.fko', m.ko);
+    set(fview.querySelector('.fline'), {
+      left: lerp(m.line.a.l, m.line.b.l, ef) - L + 'px', top: lerp(m.line.a.t, m.line.b.t, ef) - T + 'px',
+      width: lerp(m.line.a.w, m.line.b.w, ef) + 'px',
+    });
+    [['.fi1', m.i1], ['.fi2', m.i2]].forEach(([sel, it]) => {
+      const el = fview.querySelector(sel);
+      set(el, { left: lerp(it.a.l, it.b.l, ef) - L + 'px', top: lerp(it.a.t, it.b.t, ef) - T + 'px' });
+      el.querySelector('dt').style.fontSize = lerp(it.a.dt, it.b.dt, ef) + 'px';
+      el.querySelector('dd').style.fontSize = lerp(it.a.dd, it.b.dd, ef) + 'px';
+      el.style.setProperty('--fgap', lerp(it.a.gap, it.b.gap, ef) + 'px');
+    });
+    const p = m.photo;
+    set(fview.querySelector('.fphoto'), {
+      left: lerp(p.a.l, p.b.l, ef) - L + 'px', top: lerp(p.a.t, p.b.t, ef) - T + 'px',
+      width: lerp(p.a.r - p.a.l, p.b.r - p.b.l, ef) + 'px', height: lerp(p.a.b - p.a.t, p.b.b - p.b.t, ef) + 'px',
+    });
   }
 
   /* ---- tween helpers (rAF) ---- */
@@ -223,7 +314,13 @@
     };
     rafId = requestAnimationFrame(step);
   }
-  const setState = (s) => { state = s; viewer.dataset.state = s; };
+  const setState = (s) => {
+    state = s; viewer.dataset.state = s;
+    const b = document.body.classList;
+    b.toggle('is-library', s === 'lib');
+    b.toggle('is-book-open', s === 'opening' || s === 'spread' || s === 'closing');
+    b.toggle('is-fullview', s === 'full');
+  };
 
   function fill(i) {
     const t = THEMES[i];
@@ -282,12 +379,14 @@
     if (busy || state !== 'spread') return;
     busy = true;
     setState('full');
-    tween(0, 1, 800, (f) => render(1, f), () => { busy = false; });
+    if (useFv()) fvm = measureFv();
+    const ms = useFv() ? (reduce.matches ? 200 : FV_MS) : 800;
+    tween(0, 1, ms, (f) => render(1, f), () => { busy = false; });
   }
 
   function fromFull(done) {
     setState('spread');
-    tween(1, 0, 800, (f) => render(1, f), done);
+    tween(1, 0, useFv() ? (reduce.matches ? 200 : FV_MS) : 800, (f) => render(1, f), done);
   }
 
   function closeBook() {
@@ -325,7 +424,10 @@
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeBook();
+    if (e.key === 'Escape') {
+      if (state === 'full') { if (!busy) { busy = true; fromFull(() => { busy = false; }); } } // full view -> open book
+      else closeBook();
+    }
     // Enter / Space on the book = Open (buttons handle their own Enter)
     if ((e.key === 'Enter' || e.key === ' ') && state === 'spread' && !busy && !e.target.closest('button')) {
       e.preventDefault();
@@ -340,7 +442,7 @@
       if (e.target.closest('.vbook')) toFull();           // "Open": on the book
       else closeBook();                                   // "Back": outside the book
     } else if (state === 'full') {
-      fromFull(() => {});                                  // "Back" from full view
+      busy = true; fromFull(() => { busy = false; });      // "Back" from full view: reverse to the open book
     }
   });
 
@@ -354,6 +456,7 @@
     const keep = { x0: g.x0, y0: g.y0, s0: g.s0 };
     g = Object.assign(layout(), keep);
     render(curP, curF); // re-render the current moment of the timeline at the new size
+    if (curF > 0 && useFv()) { fvm = measureFv(); renderFv(curF); }
   });
 
   /* =================================================================
@@ -451,6 +554,7 @@
       const i = Number(q.get('book') || 0);
       prepare(i);
       setState(Number(q.get('seek')) >= 1 ? 'spread' : 'opening');
+      if (Number(q.get('full') || 0) > 0 && useFv()) { render(1, 0); fvm = measureFv(); setState('full'); }
       render(clamp(Number(q.get('seek'))), clamp(Number(q.get('full') || 0)));
     }, 400);
   }

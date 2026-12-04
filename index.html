@@ -4,9 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Styling Book — Kitchenart Library</title>
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
-<body>
+<body class="is-library">
+  <!-- background grain: behind everything, hidden in the full view -->
+  <div class="noise" id="noise" aria-hidden="true"></div>
   <header class="header">
     <img class="logo" src="assets/logo.svg" alt="Kitchenart" width="123" height="21">
     <nav class="nav" aria-label="Main">
@@ -81,6 +83,18 @@
         </div>
       </div>
     </div>
+
+    <!-- full view (Warm Wood only): the spread itself grows into this layout -->
+    <div class="fview" id="fview" aria-hidden="true">
+      <div class="fspine"></div>
+      <p class="ft fk">Kitchen Styling Book · No.1</p>
+      <h2 class="ft fh">Warm<br>Wood</h2>
+      <p class="ft fko">따뜻한 우드 주방</p>
+      <span class="fline"></span>
+      <dl class="ft fi fi1"><dt>Issue</dt><dd>No.1</dd></dl>
+      <dl class="ft fi fi2"><dt>On the table</dt><dd>3 Pieces Set</dd></dl>
+      <img class="fphoto" src="assets/photo-1.jpg" alt="" draggable="false">
+    </div>
   </div>
 
   <!-- circle cursor used while a book is open (decorative) -->
@@ -91,6 +105,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=17"></script>
+  <script src="main.js?v=18"></script>
 </body>
 </html>
