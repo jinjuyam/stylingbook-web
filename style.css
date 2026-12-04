@@ -1,21 +1,23 @@
+/*
+  Desktop: the 1440x900 design canvas is scaled as a whole to fit the window
+  (main.js sets --s and --extra), so the view always matches the design.
+  Phones (<=768px): separate layout with scroll-snap.
+*/
 :root {
   --bg: #eae8e3;
   --ink: #231815;
   --ink-soft: rgba(35, 24, 21, 0.6);
   --nav: #4b4b4a;
-  --book-w: clamp(280px, 23.5vw, 340px);
-  --book-h: calc(var(--book-w) * 1.536);
-  --gap: 40px;
-  --scale: 1.28;
-  --push: calc(var(--book-w) * (var(--scale) - 1) / 2);
+  --scale: 1.25;
+  --gap: 36px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: "Helvetica Neue", Helvetica, Arial, "Pretendard", "Noto Sans KR", sans-serif;
+  --s: 1;       /* canvas scale, set by JS */
+  --extra: 0px; /* canvas units of side letterbox, set by JS */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-
 html, body { height: 100%; }
-
 body {
   background: var(--bg);
   color: var(--ink);
@@ -24,11 +26,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Header */
-.header {
-  position: absolute; inset: 0 0 auto 0; height: 84px; z-index: 5;
-  font-size: 16px; color: var(--nav);
+.canvas {
+  position: absolute; left: 50%; top: 50%;
+  width: 1440px; height: 900px;
+  transform: translate(-50%, -50%) scale(var(--s));
+  transform-origin: center center;
 }
+
+/* Header */
+.header { position: absolute; inset: 0 0 auto 0; height: 84px; z-index: 5; font-size: 16px; color: var(--nav); }
 .logo { position: absolute; left: 40px; top: 31px; display: block; }
 .nav, .year {
   position: absolute; top: 50%; transform: translate(-50%, -50%);
@@ -39,60 +45,41 @@ body {
 .nav a { color: inherit; text-decoration: none; }
 .nav-current { font-weight: 800; }
 
-/* Stage */
-.stage { position: relative; height: 100vh; min-height: 720px; }
+.stage { position: absolute; inset: 0; }
 
-.title-row {
-  position: absolute; top: 100px; left: 40px; right: 40px;
-  display: flex; align-items: flex-start; gap: 40px;
-}
-.title {
-  font-weight: 500; font-size: 80px; line-height: 1;
-  letter-spacing: -1.6px; white-space: nowrap;
-}
-.subtitle {
-  margin-top: 4px; font-size: 18px; line-height: 22px;
-  letter-spacing: -0.36px; color: var(--ink-soft);
-}
+.title { position: absolute; left: 40px; top: 100px; font-weight: 500; font-size: 80px; line-height: 1; letter-spacing: -1.6px; white-space: nowrap; }
+.subtitle { position: absolute; left: 543px; top: 104px; font-size: 18px; line-height: 22px; letter-spacing: -0.36px; color: var(--ink-soft); white-space: nowrap; }
 
-/* Shelf: horizontally scrollable, books share one baseline */
+/* Shelf: scrolls horizontally, extends to the window edges, books share a baseline at y=800 */
 .shelf {
-  position: absolute; left: 0; right: 0; bottom: 100px;
+  position: absolute; top: 60px; height: 780px;
+  left: calc(var(--extra) * -1); width: calc(1440px + var(--extra) * 2);
   overflow-x: auto; overflow-y: hidden;
   scrollbar-width: none;
-  padding-top: calc(var(--book-h) * (var(--scale) - 1) + 20px); /* room to grow upward */
-  padding-bottom: 36px;                                         /* room for shadow */
-  margin-bottom: -36px;
-  cursor: grab;
+  cursor: grab; z-index: 2;
 }
 .shelf::-webkit-scrollbar { display: none; }
 .shelf.dragging { cursor: grabbing; }
 
 .books {
   display: flex; align-items: flex-end; gap: var(--gap);
-  width: max-content;
-  padding-inline: max(40px, calc(8.33vw + 40px)) calc(var(--push) + 40px);
+  width: max-content; height: 100%;
+  padding: 0 80px 40px calc(160px + var(--extra));
 }
 
 .book {
   position: relative; flex: none;
-  width: var(--book-w); height: var(--book-h);
+  width: 335px; height: 507px;
   padding: 0; border: 0; background: none;
   transform-origin: bottom center;
   box-shadow: 1px 4px 10px rgba(36, 40, 58, 0.06);
-  transition:
-    transform 0.5s var(--ease),
-    opacity 0.5s var(--ease),
-    box-shadow 0.5s var(--ease);
+  transition: transform 0.5s var(--ease), opacity 0.5s var(--ease), box-shadow 0.5s var(--ease);
   -webkit-tap-highlight-color: transparent;
   cursor: none;
 }
-.book img {
-  display: block; width: 100%; height: 100%;
-  object-fit: cover; user-select: none; -webkit-user-drag: none;
-}
-/* thin spine shadow on the right edge */
-.book::after {
+.book.b1 { width: 370px; height: 561px; }
+.book img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.book::after { /* thin spine shadow on the right edge */
   content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 5px;
   background: linear-gradient(to right, rgba(35, 24, 21, 0.22), rgba(35, 24, 21, 0.03));
   pointer-events: none;
@@ -100,20 +87,12 @@ body {
 .book:focus { outline: none; }
 .book:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
-/* States set by main.js on the .books container */
 .books.has-active .book { opacity: 0.85; }
-.books .book.is-active {
-  opacity: 1; z-index: 3;
-  transform: scale(var(--scale));
-  box-shadow: 0 24px 60px rgba(36, 40, 58, 0.22);
-}
-.books .book.is-before { transform: translateX(calc(var(--push) * -1)); }
-.books .book.is-after  { transform: translateX(var(--push)); }
+.books .book.is-active { opacity: 1; z-index: 3; transform: scale(var(--scale)); box-shadow: 0 24px 60px rgba(36, 40, 58, 0.22); }
+.books .book.is-before { transform: translateX(calc(var(--push, 0px) * -1)); }
+.books .book.is-after  { transform: translateX(var(--push, 0px)); }
 
-.hint {
-  position: absolute; right: 40px; bottom: 36px;
-  font-size: 12px; letter-spacing: -0.24px; color: var(--ink-soft);
-}
+.hint { position: absolute; left: calc(83.33% + 74px); top: 852px; font-size: 12px; letter-spacing: -0.24px; color: var(--ink-soft); white-space: nowrap; }
 
 /* Cursor pill */
 .cursor-pill {
@@ -128,24 +107,22 @@ body {
 }
 .cursor-pill.visible { opacity: 1; scale: 1; }
 
-/* Touch / small screens: scroll-snap, centered book auto-enlarges */
-@media (hover: none), (max-width: 768px) {
-  :root { --book-w: min(62vw, 280px); }
+/* Phones: no canvas scaling; scroll-snap, centred book auto-enlarges */
+@media (max-width: 768px) {
+  .canvas { position: relative; left: 0; top: 0; width: 100%; height: 100vh; height: 100dvh; transform: none; }
   .header { height: 64px; font-size: 13px; }
   .logo { left: 20px; top: 22px; width: 96px; height: auto; }
   .nav { left: auto; right: 110px; transform: translateY(-50%); }
   .year { left: auto; right: 20px; transform: translateY(-50%); }
-  .title-row { top: 84px; left: 20px; right: 20px; flex-direction: column; gap: 8px; }
-  .title { font-size: 44px; letter-spacing: -0.9px; }
-  .subtitle { font-size: 15px; line-height: 19px; }
-  .shelf { scroll-snap-type: x mandatory; cursor: auto; bottom: 80px; }
-  .books { --gap: 28px; padding-inline: calc(50vw - var(--book-w) / 2); }
-  .book { scroll-snap-align: center; cursor: pointer; }
-  .hint { right: 20px; bottom: 24px; }
+  .title { left: 20px; top: 84px; font-size: 44px; letter-spacing: -0.9px; }
+  .subtitle { left: 20px; top: 138px; font-size: 15px; line-height: 19px; }
+  .shelf { left: 0; width: 100%; top: 160px; height: calc(100% - 200px); scroll-snap-type: x mandatory; cursor: auto; }
+  .books { --gap: 24px; padding: 0 calc(50vw - 110px) 30px; }
+  .book, .book.b1 { width: 220px; height: 334px; scroll-snap-align: center; cursor: pointer; }
+  .hint { left: 20px; top: auto; bottom: 20px; }
   .cursor-pill { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .book, .cursor-pill { transition: none; }
-  .shelf { scroll-behavior: auto; }
 }

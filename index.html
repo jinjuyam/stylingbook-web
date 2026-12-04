@@ -7,40 +7,42 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="header">
-    <img class="logo" src="assets/logo.svg" alt="Kitchenart" width="123" height="21">
-    <nav class="nav" aria-label="Main">
-      <a href="#" class="nav-current" aria-current="page">Library</a>
-      <a href="#">Exhibition</a>
-    </nav>
-    <p class="year"><span>2026</span><span>Collection</span></p>
-  </header>
+  <div class="canvas" id="canvas">
+    <header class="header">
+      <img class="logo" src="assets/logo.svg" alt="Kitchenart" width="123" height="21">
+      <nav class="nav" aria-label="Main">
+        <a href="#" class="nav-current" aria-current="page">Library</a>
+        <a href="#">Exhibition</a>
+      </nav>
+      <p class="year"><span>2026</span><span>Collection</span></p>
+    </header>
 
-  <main class="stage">
-    <div class="title-row">
-      <h1 class="title">Styling Book</h1>
-      <p class="subtitle">Everyday objects,<br>timeless style.</p>
-    </div>
-
-    <div class="shelf" id="shelf">
-      <div class="books" id="books">
-        <button class="book" type="button" aria-label="Warm Wood, No.1" data-id="1">
-          <img src="assets/book-1.png" alt="Warm Wood — Kitchen Styling Book No.1" draggable="false">
-        </button>
-        <button class="book" type="button" aria-label="Sage Green, No.2" data-id="2">
-          <img src="assets/book-2.png" alt="Sage Green — Kitchen Styling Book No.2" draggable="false">
-        </button>
-        <button class="book" type="button" aria-label="Clean White, No.3" data-id="3">
-          <img src="assets/book-3.png" alt="Clean White — Kitchen Styling Book No.3" draggable="false">
-        </button>
-        <button class="book" type="button" aria-label="Quiet Charcoal, No.4" data-id="4">
-          <img src="assets/book-4.png" alt="Quiet Charcoal — Kitchen Styling Book No.4" draggable="false">
-        </button>
+    <main class="stage">
+      <div class="title-row">
+        <h1 class="title">Styling Book</h1>
+        <p class="subtitle">Everyday objects,<br>timeless style.</p>
       </div>
-    </div>
 
-    <p class="hint">Select a book to explore</p>
-  </main>
+      <div class="shelf" id="shelf">
+        <div class="books" id="books">
+          <button class="book b1" type="button" aria-label="Warm Wood, No.1" data-id="1">
+            <img src="assets/book-1.png" alt="Warm Wood — Kitchen Styling Book No.1" draggable="false">
+          </button>
+          <button class="book" type="button" aria-label="Sage Green, No.2" data-id="2">
+            <img src="assets/book-2.png" alt="Sage Green — Kitchen Styling Book No.2" draggable="false">
+          </button>
+          <button class="book" type="button" aria-label="Clean White, No.3" data-id="3">
+            <img src="assets/book-3.png" alt="Clean White — Kitchen Styling Book No.3" draggable="false">
+          </button>
+          <button class="book" type="button" aria-label="Quiet Charcoal, No.4" data-id="4">
+            <img src="assets/book-4.png" alt="Quiet Charcoal — Kitchen Styling Book No.4" draggable="false">
+          </button>
+        </div>
+      </div>
+
+      <p class="hint">Select a book to explore</p>
+    </main>
+  </div>
 
   <div class="cursor-pill" id="pill" aria-hidden="true">Open</div>
   <script src="main.js"></script>
