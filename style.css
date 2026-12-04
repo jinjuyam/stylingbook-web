@@ -33,7 +33,7 @@ body {
 .logo { position: absolute; left: 40px; top: 31px; display: block; }
 .nav, .year {
   position: absolute; top: 50%; transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; gap: 2px; white-space: nowrap;
+  display: flex; flex-direction: column; gap: 4px; white-space: nowrap;
 }
 .nav { left: min(calc(50% + 266.5px), calc(100% - 453.5px)); }
 .year { left: min(calc(50% + 644px), calc(100% - 76px)); }
