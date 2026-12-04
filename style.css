@@ -243,16 +243,16 @@ body {
 .disc {
   position: absolute; left: 50%; top: 50%; border-radius: 50%;
   transform: translate(-50%, -50%);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); /* glass: the page shows through, blurred */
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); /* glass: the page shows through, blurred */
   transition: opacity 0.25s ease;
 }
 .disc-open {
   width: 68px; height: 68px; opacity: 1;
-  background: radial-gradient(circle 49.33px at 34px 18.67px, rgba(210, 68, 58, 0.9), rgba(196, 31, 20, 0.9));
+  background: radial-gradient(circle 49.33px at 34px 18.67px, rgba(210, 68, 58, 0.62), rgba(196, 31, 20, 0.62));
 }
 .disc-back {
   width: 68px; height: 68px; opacity: 0;
-  background: radial-gradient(circle 49.33px at 34px 18.67px, rgba(39, 38, 38, 0.9), rgba(11, 11, 11, 0.9));
+  background: radial-gradient(circle 49.33px at 34px 18.67px, rgba(39, 38, 38, 0.62), rgba(11, 11, 11, 0.62));
 }
 .cursor[data-mode="back"] .disc-open { opacity: 0; }
 .cursor[data-mode="back"] .disc-back { opacity: 1; }
@@ -260,10 +260,10 @@ body {
 @keyframes cursorBump { 0% { scale: 1; } 40% { scale: 0.85; } 100% { scale: 1; } }
 .lbl {
   position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap;
-  font-family: var(--font); font-size: 14px; line-height: 22px; letter-spacing: -0.28px;
+  font-family: var(--font); font-size: 14px; line-height: 22px; letter-spacing: 0;
   transition: opacity 0.25s ease;
 }
-.lbl-open { font-weight: 500; opacity: 1; }
+.lbl-open { font-weight: 400; opacity: 1; }
 .lbl-back { font-weight: 400; opacity: 0; }
 .cursor[data-mode="back"] .lbl-open { opacity: 0; }
 .cursor[data-mode="back"] .lbl-back { opacity: 1; }
