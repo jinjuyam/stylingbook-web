@@ -12,6 +12,7 @@
   --nav: #4b4b4a;
   --scale: 1.08;
   --gap: 33px;
+  --k: 1; /* book size factor, set by main.js from the window height */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: "Helvetica Neue", Helvetica, Arial, "Pretendard", "Noto Sans KR", sans-serif;
   --font-ko: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -63,14 +64,14 @@ body {
 .shelf.dragging { cursor: grabbing; }
 
 .books {
-  display: flex; align-items: flex-start; gap: var(--gap);
+  display: flex; align-items: flex-start; gap: calc(var(--gap) * var(--k));
   width: max-content;
-  padding: 192px 120px 0 321px; /* wrapper top = 110 + 192 = 302 */
+  padding: 192px 120px 0 calc(321px * var(--k)); /* wrapper top = 110 + 192 = 302 */
 }
 
 .book {
   flex: none; display: flex; flex-direction: column; gap: 7px;
-  width: 426px;
+  width: calc(426px * var(--k));
   padding: 0; border: 0; background: none; text-align: left; font: inherit;
   transform-origin: bottom center;
   transition: transform 0.5s var(--ease), opacity 0.5s var(--ease);
@@ -83,7 +84,7 @@ body {
   letter-spacing: -0.28px; color: #565656; white-space: nowrap;
 }
 .book img {
-  display: block; width: 426px; height: 646px; object-fit: cover;
+  display: block; width: calc(426px * var(--k)); height: calc(646px * var(--k)); object-fit: cover;
   box-shadow: 1px 4px 10px rgba(36, 40, 58, 0.06);
   transition: box-shadow 0.5s var(--ease);
   user-select: none; -webkit-user-drag: none;
@@ -119,7 +120,7 @@ body {
   .title { font-size: 44px; letter-spacing: -0.9px; }
   .subtitle { padding-block: 0; font-size: 15px; line-height: 19px; }
   .shelf { top: 150px; scroll-snap-type: x mandatory; cursor: auto; }
-  .books { --gap: 24px; padding: 80px calc(50vw - 110px) 0; }
+  .books { --gap: 24px; --k: 1; padding: 80px calc(50vw - 110px) 0; }
   .book { width: 220px; scroll-snap-align: center; cursor: pointer; }
   .book img { width: 220px; height: 334px; }
   .cursor-pill { display: none; }

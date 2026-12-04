@@ -26,10 +26,24 @@
     const underTitle = right > t.left && left < t.right;
     const limitTop = Math.max(s.top, underTitle ? t.bottom + GAP : 84 + GAP / 2); // shelf clips above s.top
 
-    const wanted = Math.max(24, bottom - innerHeight + 40);
+    const wanted = Math.max(24, bottom - innerHeight + BOTTOM_MARGIN);
     const allowed = Math.max(0, top - limitTop);
     return Math.min(wanted, allowed);
   }
+
+  /* Size rule: when a book is lifted, its whole body must be visible AND stay
+     clear of the title. Wrapper = label(26px) + cover(646*k), so
+       26 + 646k <= innerHeight - bottomMargin - (titleBottom + GAP)
+     -> k is derived from the window height (max 1 = the Figma size). */
+  const BOTTOM_MARGIN = 24;
+  function fit() {
+    if (phone.matches) { root.style.setProperty('--k', 1); return; }
+    const t = titleRow.getBoundingClientRect();
+    const avail = innerHeight - BOTTOM_MARGIN - (t.bottom + GAP) - 26;
+    const k = Math.min(1, Math.max(0.3, avail / 646));
+    root.style.setProperty('--k', k.toFixed(4));
+  }
+  fit();
 
   let active = -1;
   function setActive(i) {
@@ -61,8 +75,9 @@
     setActive(best);
   }
   shelf.addEventListener('scroll', updateCentered, { passive: true });
-  phone.addEventListener('change', () => { setActive(-1); updateCentered(); });
+  phone.addEventListener('change', () => { fit(); setActive(-1); updateCentered(); });
   window.addEventListener('resize', () => {
+    fit();
     if (active >= 0) wrap.style.setProperty('--lift', computeLift(active) + 'px');
     updateCentered();
   });
