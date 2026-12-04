@@ -1,5 +1,5 @@
 (() => {
-  const DESIGN_W = 1440, DESIGN_H = 900, SCALE = 1.25;
+  const DESIGN_W = 1440, DESIGN_H = 900, SCALE = 1.08;
   const root = document.documentElement;
   const shelf = document.getElementById('shelf');
   const wrap = document.getElementById('books');
