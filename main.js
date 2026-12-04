@@ -7,19 +7,36 @@
   const phone = window.matchMedia('(max-width: 768px)');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* ---- active book: enlarge one, push neighbours outward ---- */
+  /* ---- active book: lift it out of the shelf ---- */
+  const titleRow = document.querySelector('.title-row');
+  const GAP = 24; // breathing room between the lifted book and the title / header
+
+  // Lift enough to show the whole book (+40px), but never so high that it
+  // touches the title (when it sits under it) or the header. Recomputed per
+  // hover and on resize, so it adapts to every window size.
+  function computeLift(i) {
+    const b = books[i];
+    const s = shelf.getBoundingClientRect();
+    const top = s.top + b.offsetTop;                  // book top (label), un-lifted
+    const bottom = top + b.offsetHeight;
+    const left = s.left + b.offsetLeft - shelf.scrollLeft;
+    const right = left + b.offsetWidth;
+
+    const t = titleRow.getBoundingClientRect();
+    const underTitle = right > t.left && left < t.right;
+    const limitTop = Math.max(s.top, underTitle ? t.bottom + GAP : 84 + GAP / 2); // shelf clips above s.top
+
+    const wanted = Math.max(24, bottom - innerHeight + 40);
+    const allowed = Math.max(0, top - limitTop);
+    return Math.min(wanted, allowed);
+  }
+
   let active = -1;
   function setActive(i) {
     if (i === active) return;
     active = i;
     wrap.classList.toggle('has-active', i >= 0);
-    if (i >= 0) {
-      // lift just enough that the whole book (plus 40px) is inside the window; at least 24px
-      const bottom = shelf.getBoundingClientRect().top + books[i].offsetTop + books[i].offsetHeight;
-      const room = parseFloat(getComputedStyle(wrap).paddingTop) - 8;
-      const lift = Math.min(room, Math.max(24, bottom - innerHeight + 40));
-      wrap.style.setProperty('--lift', lift + 'px');
-    }
+    if (i >= 0) wrap.style.setProperty('--lift', computeLift(i) + 'px');
     books.forEach((b, n) => {
       b.classList.toggle('is-active', n === i);
     });
@@ -45,7 +62,10 @@
   }
   shelf.addEventListener('scroll', updateCentered, { passive: true });
   phone.addEventListener('change', () => { setActive(-1); updateCentered(); });
-  window.addEventListener('resize', updateCentered);
+  window.addEventListener('resize', () => {
+    if (active >= 0) wrap.style.setProperty('--lift', computeLift(active) + 'px');
+    updateCentered();
+  });
   updateCentered();
 
   /* ---- cursor pill + drag (mouse) ---- */
