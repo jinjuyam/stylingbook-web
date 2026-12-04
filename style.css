@@ -280,7 +280,7 @@ body {
 }
 .noise.off { animation-play-state: paused; }
 @keyframes grain { 0% { transform: translate(0, 0); } 100% { transform: translate(-96px, 56px); } }
-.stage { position: relative; z-index: 1; }
+.stage { z-index: 1; } /* above the grain; keeps position: absolute from above */
 @media (prefers-reduced-motion: reduce) { .noise { animation: none; } }
 
 /* Full view (Warm Wood): this box is resized by main.js from the spread's rect to the whole window.
