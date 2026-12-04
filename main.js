@@ -137,11 +137,11 @@
       H = Math.min(vh * 0.62, (vw - 56) / RATIO);
       top = Math.max(70, (vh - H) / 2 + 12);
     } else {
-      const t = titleRow.getBoundingClientRect();
-      const top0 = Math.min(246, t.bottom + 66);
-      const avail = vh - top0 - 30;
-      H = Math.max(240, Math.min(vh * 0.75, avail, (vw * 0.88) / (2 * RATIO)));
-      top = top0 + Math.max(0, (avail - H) / 2);
+      // the spread fills the area under the header: 48px above and below, centred;
+      // if that is wider than 85% of the window, the width wins (keeps the ratio)
+      const HEADER = 84, MARGIN = 48;
+      H = Math.min(Math.max(240, vh - HEADER - 2 * MARGIN), (vw * 0.85) / (2 * RATIO));
+      top = HEADER + (vh - HEADER - H) / 2;
     }
     const W = H * RATIO;
     viewer.style.setProperty('--W', W + 'px');
