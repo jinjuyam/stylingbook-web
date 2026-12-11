@@ -18,7 +18,7 @@
   Phones (<=768px): one page per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=33';
+  const V = 'v=34';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
   const GUTTER = 32;           // min clearance from the spine, both pages (px)
   const FLIP_MS = 800;         // keep in step with .leaf transition in style.css
@@ -108,6 +108,11 @@
   }
   const SPREAD_COUNT = 6;
 
+  // running heads (.bl) and page numbers (.pn) live on the page, not in the scaled group
+  const LBL = /<p class="(?:bl|pn)\b[^"]*">[^<]*<\/p>/g;
+  const split = (h) => ({ grp: h.replace(LBL, ''), lbl: (h.match(LBL) || []).join('') });
+  const LBL_H = 16, LBL_GAP = 24; // label line height; min space between labels and the photos
+
   /* ---------------- reader DOM ---------------- */
   const reader = document.getElementById('reader');
   const book = reader.querySelector('.rd-book');
@@ -146,7 +151,8 @@
     ext = [];
     for (let i = 0; i < SPREAD_COUNT; i++) {
       const s = buildSpread(t, i);
-      box.innerHTML = `<div class="grp pl">${s.left}</div><div class="grp pr">${s.right}</div>`;
+      const L = split(s.left), R = split(s.right), lbl = L.lbl + R.lbl;
+      box.innerHTML = `<div class="grp pl">${L.grp}</div><div class="grp pr">${R.grp}</div>`;
       const [gl, gr] = box.children;
       const rl = gl.getBoundingClientRect(), rr = gr.getBoundingClientRect();
       let lMax = 60, rMin = 660; // Figma margins: 60 from the outer edge
@@ -154,7 +160,9 @@
       const cl = comp(gl, rl), cr = comp(gr, rr);
       [...gl.children].forEach((el) => { if (!el.classList.contains('fluid')) lMax = Math.max(lMax, el.getBoundingClientRect().right - rl.left); });
       [...gr.children].forEach((el) => { if (!el.classList.contains('fluid')) rMin = Math.min(rMin, el.getBoundingClientRect().left - rr.left); });
-      ext.push({ lMax, rMin, cl, cr });
+      let tMin = 1e9, bMax = -1e9; // vertical extent of the content (both pages), Figma px
+      [gl, gr].forEach((g, k) => [...g.children].forEach((el) => { const q = el.getBoundingClientRect(), r0 = k ? rr : rl; tMin = Math.min(tMin, q.top - r0.top); bMax = Math.max(bMax, q.bottom - r0.top); }));
+      ext.push({ lMax, rMin, cl, cr, tMin, bMax, top: lbl.includes('class="bl'), bot: lbl.includes('class="pn') });
     }
     measuring = false;
     box.remove();
@@ -175,16 +183,20 @@
     const P = phone.matches ? vw : vw / 2;
     const pad = padPx();
     const g = phone.matches ? pad : GUTTER;
-    const e = ext[i] || { lMax: 660, rMin: 60, cl: [360, 360], cr: [360, 360] };
+    const e = ext[i] || { lMax: 660, rMin: 60, cl: [360, 360], cr: [360, 360], tMin: 124, bMax: 848, top: false, bot: false };
+    // the group fits between the running heads and the page numbers (or the page margins)
+    const padY = phone.matches ? 24 : 60;
+    const top0 = padY + (e.top ? LBL_H + LBL_GAP : 0), bot0 = padY + (e.bot ? LBL_H + LBL_GAP : 0);
+    const availH = vh - top0 - bot0, ch = e.bMax - e.tMin;
     const sp = Math.min(
       P / 720, vh / 900,
       (P - g - pad) / (e.lMax - 60),        // left page: outer pad … spine gutter
       (P - pad - g) / (660 - e.rMin),       // right page: spine gutter … outer pad
-      (vh - 80) / 784,                      // labels ≥64 from the top, page numbers clear of the bottom
+      availH / ch,                          // never into the labels / page numbers
     );
-    const py = Math.max((vh - 900 * sp) / 2, 64 - 60 * sp);
+    const py = top0 + (availH - ch * sp) / 2 - e.tMin * sp; // centred in that space
     return {
-      P, vh, pad, sp, py,
+      P, vh, pad, padY, sp, py,
       lx: pad - 60 * sp,                    // Figma x 60 → pad (both pages; right-hand items use right: 60)
       gw: (P - 2 * (pad - 60 * sp)) / sp,   // group spans the page: margins pad … pad
       el: Math.max(0, pad - 60 * sp) / sp,  // left-edge photo grows back to the window edge
@@ -203,7 +215,7 @@
     const lo = (inL - G.lx) / G.sp - c0, hi = (inR - G.lx) / G.sp - c1;
     let cx = (G.gw - c0 - c1) / 2;
     cx = lo > hi ? (left ? hi : lo) : Math.min(hi, Math.max(lo, cx));
-    const vars = `--sp:${G.sp};--gx:${G.lx}px;--gw:${G.gw}px;--cx:${cx}px;--gy:${G.py}px;--el:${G.el}px;--line-w:${G.lineW}px`;
+    const vars = `--page-pad-y:${G.padY}px;--pp:${G.pad}px;--sp:${G.sp};--gx:${G.lx}px;--gw:${G.gw}px;--cx:${cx}px;--gy:${G.py}px;--el:${G.el}px;--line-w:${G.lineW}px`;
     const bl = left ? s.bleedL : s.bleedR;
     let bst = '';
     if (bl) { // fill the page edge to edge: Figma frame (710 x 912/901), scaled to cover, hinged at the spine
@@ -217,7 +229,8 @@
   function pageHTML(i, side) {
     const { t, s, left, vars, bl, bst } = pageGeo(i, side);
     const bleed = bl ? `<div class="bleed ${left ? 'bleed-l' : 'bleed-r t-photo'}" style="${bst}">${photo(t, bl[0], bl[1], 'fill', bl[2])}</div>` : '';
-    return `<div class="page-in" data-spread="${i}" style="${vars}">${bleed}<div class="grp ${left ? 'pl' : 'pr'}">${left ? s.left : s.right}</div></div>`;
+    const c = split(left ? s.left : s.right);
+    return `<div class="page-in" data-spread="${i}" style="${vars}">${bleed}<div class="grp ${left ? 'pl' : 'pr'}">${c.grp}</div>${c.lbl}</div>`;
   }
   // re-lay the shown spread for the current (virtual) window without rebuilding it (no image reloads)
   function applyLayout() {

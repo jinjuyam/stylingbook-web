@@ -277,7 +277,7 @@
   };
 
   function fill(i) {
-    $('.cimg').src = `assets/book-${i + 1}.png?v=33`;
+    $('.cimg').src = `assets/book-${i + 1}.png?v=34`;
     viewer.style.setProperty('--paper', SB.has(i) ? SB.themes[i].colors.bg : THEMES[i].paper);
     if (SB.has(i)) { SB.prepare(i); paintScene(0); } // reader built (hidden) + its spread 1 in the book
   }

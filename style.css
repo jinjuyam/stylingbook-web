@@ -321,14 +321,13 @@ body {
 .info dd.num { letter-spacing: -0.56px; }
 .grp .i-1 { left: 60px; }
 .grp .i-2 { left: 281px; }
-.grp .bl { top: 60px; font: 500 14px/normal var(--font); letter-spacing: -0.14px; color: var(--b-meta); white-space: nowrap; }
-.grp .l-atm { left: 60px; }
-.grp .l-theme { right: 60px; text-align: right; }
-.grp .l-kit { right: 60px; text-align: right; }
-.grp .pn { top: 828px; width: 61px; font: 500 14px/normal var(--font); letter-spacing: -0.56px; color: var(--b-meta); }
-.grp .pn-l { left: 60px; }
-.grp .pn-r { right: 60px; text-align: right; }
-.grp .pn.on-photo { color: var(--b-on-photo); }
+/* running heads + page numbers: fixed to the page edges, never scaled (book.js sets --pp / --page-pad-y) */
+.page-in > .bl, .page-in > .pn { position: absolute; z-index: 2; margin: 0; font: 500 14px/16px var(--font); color: var(--b-meta); white-space: nowrap; }
+.page-in > .bl { top: var(--page-pad-y, 60px); letter-spacing: -0.14px; }
+.page-in > .pn { bottom: var(--page-pad-y, 60px); letter-spacing: -0.56px; }
+.page-in > .l-atm, .page-in > .pn-l { left: var(--pp, 60px); }
+.page-in > .l-theme, .page-in > .l-kit, .page-in > .pn-r { right: var(--pp, 60px); text-align: right; }
+.page-in > .pn.on-photo { color: var(--b-on-photo); }
 .grp .cap { font: 400 16px/24px var(--font-ko); letter-spacing: -0.32px; color: var(--b-body); white-space: nowrap; }
 .grp .s2-a { left: 146px; top: 149px; width: 438px; height: 562px; }
 .grp .s2-cap { left: 146px; top: 727px; width: 438px; text-align: center; white-space: normal; }
