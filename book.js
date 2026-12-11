@@ -1,23 +1,33 @@
 /*
   Styling book reader: 6 spreads per theme, from the Figma "책 내지" frames (1440x900).
 
-  One layout (SPREADS below) + one data object per theme (THEMES). A theme only
-  supplies colours, text and its photos; each photo's crop ({x, y, w, h}: the image box
-  inside its Figma frame, in Figma px) is data too, because every theme's photos are
-  cropped differently. Frame boxes and text positions live in style.css (.sp ...).
+  One layout (buildSpread) + one data object per theme (THEMES). A theme supplies
+  colours, text and its photos; each photo's crop ({x, y, w, h}: the image box inside
+  its Figma frame, in Figma px) is data too, because every theme crops differently.
 
-  Desktop: the 1440x900 spread is scaled uniformly to fit the window and centred;
-  the full-bleed photo panels grow to reach the window edges (see layout()).
-  Phones (<=768px): one page (half a spread) per screen, native swipe (scroll-snap).
+  Pages, not a stage: the window is split exactly 50:50 into a left and a right page.
+  Each page draws its half of the Figma frame (720x900) as a group that is
+    - pinned --page-pad from the page's outer edge (window edge),
+    - kept at least GUTTER (32px) clear of the spine, and
+    - scaled with one factor per spread so both pages share the same type size.
+  Full-bleed photos fill their page edge to edge (they may touch the spine).
+
+  Turning (desktop): only two base pages + one leaf exist. Next: base = cur.left |
+  next.right, leaf front = cur.right, leaf back = next.left, hinged on the spine.
+  commitFlip() runs exactly once and redraws the static spread.
+  Phones (<=768px): one page per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=24';
+  const V = 'v=26';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
+  const GUTTER = 32;           // min clearance from the spine, both pages (px)
+  const FLIP_MS = 800;         // keep in step with .leaf transition in style.css
 
   const THEMES = [
     {
       key: 'wood', no: 'No.1', lines: ['Warm', 'Wood'], name: 'Warm Wood', paper: '#eae3cf',
       ko: '따뜻한 우드 주방', fin: '일상의 주방에 자연스럽게 스며드는 온기',
+      spine: 0.12, highlight: 0.04,
       colors: { bg: '#efe8d3', title: '#231815', body: '#4a4544', kick: '#3c3938cc', meta: '#524c4b', metaSoft: '#524c4bcc', line: 'rgba(0,0,0,0.1)', onPhoto: '#ffffff' },
       captions: ['뚜껑을 여는 순간, 주방에 온기가 번져요.', '바쁜 아침에도 한 끼는 정성스럽게', '세 가지면 충분한 우드 주방', ['자주 쓰는 건 손 닿는 곳에,', '꺼내 두어도 예쁘게'], '물이 끓는 동안, 잠깐 쉬어가는 오후'],
       // [spread][photo] crops, in Figma px inside each frame
@@ -32,82 +42,70 @@
     },
   ];
 
-  /* ---------------- the one layout ---------------- */
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const lines = (a) => (Array.isArray(a) ? a.map(esc).join('<br>') : esc(a));
-
-  function photo(t, n, crop, cls, eager) {
-    const c = crop;
-    return `<div class="ph ${cls}"><img src="${img(t.key, n)}" alt="" draggable="false" ${eager ? '' : 'loading="lazy" '}decoding="async"
-      style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px"></div>`;
-  }
-  const top3 = (t, kit) => `<p class="bl l-atm L">Atmosphere</p><p class="bl l-theme L">${esc(t.name)}</p>${kit ? '<p class="bl l-kit R">Kitchen Styling Book</p>' : ''}`;
-  const pnum = (a, b, bWhite) => `<p class="pn pn-l L">${a}</p><p class="pn pn-r R${bWhite ? ' on-photo' : ''}">${b}</p>`;
-  const logo = '<img class="b-logo L" src="assets/book/logo.svg?' + V + '" alt="Kitchenart" width="125" height="21">';
-
-  const SPREADS = [
-    // 1. cover spread: big theme name left, main photo right
-    (t, P) => `
-      ${logo}
-      <p class="kick t-kick L">Kitchen Styling Book · ${esc(t.no)}</p>
-      <h2 class="cv-title t-title L">${t.lines.map(esc).join('<br>')}</h2>
-      <p class="cv-ko t-ko L">${esc(t.ko)}</p>
-      <span class="b-line b-line-page t-line L"></span>
-      <dl class="info i-1 t-i1 L"><dt>Page</dt><dd class="num">01</dd></dl>
-      <dl class="info i-2 t-i2 L"><dt>On the table</dt><dd>Casserole · Saucepan · Fry Pan</dd></dl>
-      <div class="bleed bleed-r t-photo">${photo(t, 1, P[0][0], 'fill', true)}</div>`,
-    // 2. product shot left / kitchen right
-    (t, P) => `
-      <div class="bleed bleed-r">${photo(t, 3, P[1][1], 'fill')}</div>
-      ${top3(t, false)}
-      ${photo(t, 2, P[1][0], 's2-a L')}
-      <p class="cap s2-cap L">${lines(t.captions[0])}</p>
-      ${pnum('03', '04', true)}`,
-    // 3. three-photo grid
-    (t, P) => `
-      ${top3(t, true)}
-      ${photo(t, 4, P[2][0], 's3-a L')}${photo(t, 5, P[2][1], 's3-b L')}
-      <p class="cap s3-cap1 L">${lines(t.captions[1])}</p>
-      ${photo(t, 6, P[2][2], 's3-c R')}
-      <p class="cap s3-cap2 R">${lines(t.captions[2])}</p>
-      ${pnum('05', '06')}`,
-    // 4. big photo + small collage
-    (t, P) => `
-      ${top3(t, true)}
-      ${photo(t, 8, P[3][1], 's4-b R')}${photo(t, 9, P[3][2], 's4-c R')}${photo(t, 10, P[3][3], 's4-d R')}
-      <p class="cap s4-cap R">${lines(t.captions[3])}</p>
-      ${photo(t, 7, P[3][0], 's4-a L edge-l')}
-      ${pnum('07', '08')}`,
-    // 5. kettle spread
-    (t, P) => `
-      <div class="bleed bleed-l">${photo(t, 11, P[4][0], 'fill')}</div>
-      ${photo(t, 12, P[4][1], 's5-b R')}
-      <p class="cap s5-cap R">${lines(t.captions[4])}</p>
-      ${top3(t, true)}
-      ${pnum('09', '10')}`,
-    // 6. last page
-    (t, P) => `
-      ${logo}
-      <p class="kick L">Kitchen Styling Book · Fin</p>
-      <div class="fin L">
-        <h2 class="fin-title">Everyday objects,<br>timeless style</h2>
-        <p class="fin-ko">${esc(t.fin)}</p>
-      </div>
-      <span class="b-line b-line-full L"></span>
-      <dl class="info i-1 L"><dt>Page</dt><dd class="num">${esc(t.name)} (${esc(t.no)})</dd></dl>
-      <dl class="info i-2 L"><dt>Credits</dt><dd>Art Direction &amp; Styling</dd></dl>
-      ${photo(t, 13, P[5][0], 's6-a R')}
-      <nav class="themes R" aria-label="Themes">${THEMES_ALL.map((x, n) =>
-        `<button type="button" class="${x.key === t.key ? 'is-cur' : ''}" data-theme="${n}"${x.key === t.key ? ' aria-current="true"' : ''}${THEMES[n] ? '' : ' disabled'}>${String(n + 1).padStart(2, '0')} ${esc(x.name)}</button>`).join('')}</nav>`,
-  ];
-
   // names for the theme list on the last page (all four, even before their pages exist)
   const THEMES_ALL = [
     { key: 'wood', name: 'Warm Wood' }, { key: 'green', name: 'Sage Green' },
     { key: 'white', name: 'Clean White' }, { key: 'charcoal', name: 'Quiet Charcoal' },
   ];
 
-  /* ---------------- reader ---------------- */
+  /* ---------------- the one layout ----------------
+     Positions are Figma px inside a 720x900 half frame: left page = Figma x,
+     right page = Figma x - 720 (see .pl / .pr rules in style.css). */
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lines = (a) => (Array.isArray(a) ? a.map(esc).join('<br>') : esc(a));
+
+  let measuring = false; // while measuring, photos get no src (nothing is downloaded)
+  function photo(t, n, crop, cls, eager) {
+    const c = crop, src = measuring ? '' : `src="${img(t.key, n)}"`;
+    return `<div class="ph ${cls}"><img ${src} alt="" draggable="false" ${eager ? '' : 'loading="lazy" '}decoding="async"
+      style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px"></div>`;
+  }
+  const atm = (t) => `<p class="bl l-atm">Atmosphere</p><p class="bl l-theme">${esc(t.name)}</p>`;
+  const kit = '<p class="bl l-kit">Kitchen Styling Book</p>';
+  const logo = '<img class="b-logo" src="assets/book/logo.svg?' + V + '" alt="Kitchenart" width="125" height="21">';
+  const pnL = (a) => `<p class="pn pn-l">${a}</p>`;
+  const pnR = (b, white) => `<p class="pn pn-r${white ? ' on-photo' : ''}">${b}</p>`;
+
+  // each spread: { left, right } page contents, plus an optional full-bleed photo per page
+  function buildSpread(t, i) {
+    const P = t.photos;
+    switch (i) {
+      case 0: return { // cover spread: big theme name left, main photo right
+        left: `${logo}
+          <p class="kick t-kick">Kitchen Styling Book · ${esc(t.no)}</p>
+          <h2 class="cv-title t-title">${t.lines.map(esc).join('<br>')}</h2>
+          <p class="cv-ko t-ko">${esc(t.ko)}</p>
+          <span class="b-line fluid t-line"></span>
+          <dl class="info i-1 t-i1"><dt>Page</dt><dd class="num">01</dd></dl>
+          <dl class="info i-2 t-i2"><dt>On the table</dt><dd>Casserole · Saucepan · Fry Pan</dd></dl>`,
+        right: '', bleedR: [1, P[0][0], true] };
+      case 1: return { // product shot left / kitchen right
+        left: `${atm(t)}${photo(t, 2, P[1][0], 's2-a')}<p class="cap s2-cap">${lines(t.captions[0])}</p>${pnL('03')}`,
+        right: pnR('04', true), bleedR: [3, P[1][1]] };
+      case 2: return { // three-photo grid
+        left: `${atm(t)}${photo(t, 4, P[2][0], 's3-a')}${photo(t, 5, P[2][1], 's3-b')}<p class="cap s3-cap1">${lines(t.captions[1])}</p>${pnL('05')}`,
+        right: `${kit}${photo(t, 6, P[2][2], 's3-c')}<p class="cap s3-cap2">${lines(t.captions[2])}</p>${pnR('06')}` };
+      case 3: return { // big photo + small collage
+        left: `${atm(t)}${photo(t, 7, P[3][0], 's4-a edge-l')}${pnL('07')}`,
+        right: `${kit}${photo(t, 8, P[3][1], 's4-b')}${photo(t, 9, P[3][2], 's4-c')}${photo(t, 10, P[3][3], 's4-d')}<p class="cap s4-cap">${lines(t.captions[3])}</p>${pnR('08')}` };
+      case 4: return { // kettle spread
+        left: `${atm(t)}${pnL('09')}`,
+        right: `${kit}${photo(t, 12, P[4][1], 's5-b')}<p class="cap s5-cap">${lines(t.captions[4])}</p>${pnR('10')}`, bleedL: [11, P[4][0]] };
+      default: return { // last page
+        left: `${logo}
+          <p class="kick">Kitchen Styling Book · Fin</p>
+          <div class="fin"><h2 class="fin-title">Everyday objects,<br>timeless style</h2><p class="fin-ko">${esc(t.fin)}</p></div>
+          <span class="b-line fluid"></span>
+          <dl class="info i-1"><dt>Page</dt><dd class="num">${esc(t.name)} (${esc(t.no)})</dd></dl>
+          <dl class="info i-2"><dt>Credits</dt><dd>Art Direction &amp; Styling</dd></dl>`,
+        right: `<span class="b-line b-line-r fluid"></span>${photo(t, 13, P[5][0], 's6-a')}
+          <nav class="themes" aria-label="Themes">${THEMES_ALL.map((x, n) =>
+            `<button type="button" class="${x.key === t.key ? 'is-cur' : ''}" data-theme="${n}"${x.key === t.key ? ' aria-current="true"' : ''}${THEMES[n] ? '' : ' disabled'}>${String(n + 1).padStart(2, '0')} ${esc(x.name)}</button>`).join('')}</nav>` };
+    }
+  }
+  const SPREAD_COUNT = 6;
+
+  /* ---------------- reader DOM ---------------- */
   const reader = document.getElementById('reader');
   const book = reader.querySelector('.rd-book');
   const btnPrev = reader.querySelector('.rd-prev');
@@ -116,170 +114,238 @@
   const phone = window.matchMedia('(max-width: 768px)');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let theme = -1, idx = 0, open = false, turning = false;
+  let theme = -1, idx = 0, open = false, isFlipping = false;
   let onClose = null, onTheme = null;
-  let spreads = [];
+  let ext = [];       // per spread: { lMax, rMin } content extents in half-frame px (measured)
+  let baseL, baseR, leaf;
 
   function themeVars(t) {
     const c = t.colors;
     Object.entries({ bg: c.bg, title: c.title, body: c.body, kick: c.kick, meta: c.meta, 'meta-soft': c.metaSoft, line: c.line, 'on-photo': c.onPhoto })
       .forEach(([k, v]) => reader.style.setProperty('--b-' + k, v));
+    reader.style.setProperty('--spine-strength', t.spine);
+    reader.style.setProperty('--highlight', t.highlight);
   }
 
-  function build(i) {
-    const t = THEMES[i];
-    theme = i;
-    themeVars(t);
-    book.innerHTML = SPREADS.map((f, n) =>
-      `<section class="sp sp${n + 1}" data-n="${n}" aria-label="${n + 1} / ${SPREADS.length}"><div class="st">${f(t, t.photos)}</div></section>`).join('');
-    spreads = [...book.querySelectorAll('.sp')];
-    if (phone.matches) toPages();
-    layout();
-  }
-
-  // phones: split every spread into its two pages (a page = the spread clipped to one half)
-  function toPages() {
-    const pages = [];
-    spreads.forEach((sp) => {
-      ['l', 'r'].forEach((side, k) => {
-        const p = document.createElement('section');
-        p.className = `pg pg-${side}`;
-        p.dataset.n = String(spreads.indexOf(sp) * 2 + k);
-        p.appendChild(sp.firstElementChild.cloneNode(true));
-        pages.push(p);
-      });
-    });
-    book.innerHTML = '';
-    pages.forEach((p) => book.appendChild(p));
-    spreads = pages;
-  }
-
-  /* desktop: scale the 1440x900 spread to fit; phones: scale one 720x900 page to fit */
-  function layout() {
-    if (theme < 0) return;
-    const vw = innerWidth, vh = innerHeight;
-    const W = phone.matches ? 720 : 1440, H = 900;
-    const s = Math.min(vw / W, vh / H);
-    const ex = (vw / s - W) / 2, ey = (vh / s - H) / 2; // spare room around the stage, in Figma px
-    const k = Math.max(1, (710 + ex) / 710, (900 + 2 * ey) / 900);
-    reader.style.setProperty('--s', s);
-    reader.style.setProperty('--ox', ex * s + 'px');
-    reader.style.setProperty('--oy', ey * s + 'px');
-    reader.style.setProperty('--k', k);
-
-    // Page margins: left-page content sits --page-pad from the window's left edge, right-page
-    // content --page-pad from its right edge, whatever the letterbox and the stage scale.
-    // (translate, in stage px; the Figma margins are 60 on both sides of the 1440 frame)
-    const pad = parseFloat(getComputedStyle(reader).getPropertyValue('--page-pad')) || 60;
-    const ox = ex * s;
-    let dl = 0, dr = 0, el = 0, lineW = 610, lineFull = 1320;
-    if (!phone.matches) {
-      dl = (pad - ox - 60 * s) / s;
-      dr = (vw - pad - ox - 1380 * s) / s;
-      el = Math.max(0, pad - 60 * s) / s;                  // left-bleed photos grow back to the edge
-      const photoLeft = ox + 730 * s * 1;                  // .bleed-r left edge (spine side, fixed)
-      lineW = (photoLeft - 2 * pad) / s;                   // cover rule: pad … pad before the photo
-      lineFull = (vw - 2 * pad) / s;                       // last page rule: pad … pad
+  /* measure each page's content once per theme (no transforms, no images) */
+  function measure(t) {
+    const box = document.createElement('div');
+    box.className = 'rd-measure';
+    reader.appendChild(box);
+    measuring = true;
+    ext = [];
+    for (let i = 0; i < SPREAD_COUNT; i++) {
+      const s = buildSpread(t, i);
+      box.innerHTML = `<div class="grp pl">${s.left}</div><div class="grp pr">${s.right}</div>`;
+      const [gl, gr] = box.children;
+      const rl = gl.getBoundingClientRect(), rr = gr.getBoundingClientRect();
+      let lMax = 60, rMin = 660; // Figma margins: 60 from the outer edge
+      const comp = (g, r) => { let a = 1e9, b = -1e9; g.querySelectorAll(":scope > .ph:not(.edge-l), :scope > .cap, :scope > .themes").forEach((el) => { const q = el.getBoundingClientRect(); a = Math.min(a, q.left - r.left); b = Math.max(b, q.right - r.left); }); return a < b ? [a, b] : [360, 360]; };
+      const cl = comp(gl, rl), cr = comp(gr, rr);
+      [...gl.children].forEach((el) => { if (!el.classList.contains('fluid')) lMax = Math.max(lMax, el.getBoundingClientRect().right - rl.left); });
+      [...gr.children].forEach((el) => { if (!el.classList.contains('fluid')) rMin = Math.min(rMin, el.getBoundingClientRect().left - rr.left); });
+      ext.push({ lMax, rMin, cl, cr });
     }
-    reader.style.setProperty('--dl', dl + 'px');
-    reader.style.setProperty('--dr', dr + 'px');
-    reader.style.setProperty('--rx', dr * s + 'px');
-    reader.style.setProperty('--el', el + 'px');
-    reader.style.setProperty('--line-w', lineW + 'px');
-    reader.style.setProperty('--line-full', lineFull + 'px');
+    measuring = false;
+    box.remove();
   }
 
-  // lazy images: once the book is open, fetch the neighbours of the page in view
-  function warm(n) {
-    [n - 1, n, n + 1, n + 2].forEach((k) => {
-      const el = spreads[k];
-      if (el) el.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
+  function padPx() { // --page-pad (clamp in CSS), rounded to a multiple of 4
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--page-pad)';
+    reader.appendChild(probe);
+    const v = probe.getBoundingClientRect().width;
+    probe.remove();
+    return Math.round(v / 4) * 4 || 60;
+  }
+
+  /* geometry of spread i: page width P, one scale for both pages, group offsets */
+  function geom(i) {
+    const vw = innerWidth, vh = innerHeight;
+    const P = phone.matches ? vw : vw / 2;
+    const pad = padPx();
+    const g = phone.matches ? pad : GUTTER;
+    const e = ext[i] || { lMax: 660, rMin: 60, cl: [360, 360], cr: [360, 360] };
+    const sp = Math.min(
+      P / 720, vh / 900,
+      (P - g - pad) / (e.lMax - 60),        // left page: outer pad … spine gutter
+      (P - pad - g) / (660 - e.rMin),       // right page: spine gutter … outer pad
+      (vh - 80) / 784,                      // labels ≥64 from the top, page numbers clear of the bottom
+    );
+    const py = Math.max((vh - 900 * sp) / 2, 64 - 60 * sp);
+    return {
+      P, vh, pad, sp, py,
+      lx: pad - 60 * sp,                    // Figma x 60 → pad (both pages; right-hand items use right: 60)
+      gw: (P - 2 * (pad - 60 * sp)) / sp,   // group spans the page: margins pad … pad
+      el: Math.max(0, pad - 60 * sp) / sp,  // left-edge photo grows back to the window edge
+      lineW: (P - 2 * pad) / sp,            // rules: pad … pad inside their page
+    };
+  }
+
+  /* one page of spread i ('l' | 'r'), laid out for the current window */
+  function pageHTML(i, side) {
+    const t = THEMES[theme], s = buildSpread(t, i), G = geom(i);
+    const left = side === 'l';
+    // centre the photo composition in the page, but keep it clear of the margins and the spine gutter
+    const e = ext[i] || { cl: [360, 360], cr: [360, 360] }, [c0, c1] = left ? e.cl : e.cr;
+    const g = phone.matches ? G.pad : GUTTER;
+    const inL = left ? G.pad : g, inR = left ? G.P - g : G.P - G.pad;
+    const lo = (inL - G.lx) / G.sp - c0, hi = (inR - G.lx) / G.sp - c1;
+    let cx = (G.gw - c0 - c1) / 2;
+    cx = lo > hi ? (left ? hi : lo) : Math.min(hi, Math.max(lo, cx));
+    const vars = `--sp:${G.sp};--gx:${G.lx}px;--gw:${G.gw}px;--cx:${cx}px;--gy:${G.py}px;--el:${G.el}px;--line-w:${G.lineW}px`;
+    let bleed = '';
+    const bl = left ? s.bleedL : s.bleedR;
+    if (bl) { // fill the page edge to edge: Figma frame (710 x 912/901), scaled to cover, hinged at the spine
+      const fh = left ? 901 : 912;
+      const k = Math.max(G.P / 710, G.vh / fh);
+      const x = left ? G.P - 710 * k : 0;
+      bleed = `<div class="bleed ${left ? 'bleed-l' : 'bleed-r t-photo'}" style="left:${x}px;top:${(G.vh - fh * k) / 2}px;height:${fh}px;transform:scale(${k})">${photo(t, bl[0], bl[1], 'fill', bl[2])}</div>`;
+    }
+    return `<div class="page-in" data-spread="${i}" style="${vars}">${bleed}<div class="grp ${left ? 'pl' : 'pr'}">${left ? s.left : s.right}</div></div>`;
+  }
+
+  /* ---------------- desktop: two base pages + one leaf ---------------- */
+  function mountDesktop() {
+    book.innerHTML = `<div class="page base-l"></div><div class="page base-r"></div>
+      <div class="leaf" aria-hidden="true"><div class="face face-f"></div><div class="face face-b"></div></div>`;
+    [baseL, baseR, leaf] = book.children;
+  }
+
+  function renderStaticSpread(i) {
+    baseL.innerHTML = pageHTML(i, 'l');
+    baseR.innerHTML = pageHTML(i, 'r');
+    replayIntro();
+  }
+
+  // .t-* elements: if an entry animation is attached to them (class .t-in), play it again
+  function replayIntro() {
+    book.querySelectorAll('.base-l [class*="t-"], .base-r [class*="t-"]').forEach((el) => {
+      el.classList.remove('t-in'); void el.offsetWidth; el.classList.add('t-in');
     });
   }
+
+  let flipTimer = 0, flipEnd = null, committed = true;
+  function flip(dir) {
+    if (isFlipping || !open) return;
+    const to = idx + dir;
+    if (to < 0 || to >= count()) return;
+    if (phone.matches) { show(to); return; }
+    if (reduce.matches) { idx = to; renderStaticSpread(to); sync(); return; }
+    isFlipping = true;
+    const cur = idx, next = dir > 0;
+    const [ff, fb] = leaf.children;
+    if (next) { // base: cur.left | to.right; leaf: front cur.right, back to.left, hinged on its left edge
+      baseL.innerHTML = pageHTML(cur, 'l'); baseR.innerHTML = pageHTML(to, 'r');
+      ff.innerHTML = pageHTML(cur, 'r'); fb.innerHTML = pageHTML(to, 'l');
+    } else {    // mirror: base to.left | cur.right; leaf: front cur.left, back to.right, hinged on its right edge
+      baseL.innerHTML = pageHTML(to, 'l'); baseR.innerHTML = pageHTML(cur, 'r');
+      ff.innerHTML = pageHTML(cur, 'l'); fb.innerHTML = pageHTML(to, 'r');
+    }
+    ff.className = `face face-f ${next ? 'is-r' : 'is-l'}`;
+    fb.className = `face face-b ${next ? 'is-l' : 'is-r'}`;
+    leaf.className = `leaf on ${next ? 'leaf-next' : 'leaf-prev'}`;
+    void leaf.offsetWidth;            // start from 0deg
+    leaf.classList.add('go');         // → -180deg (next) / 180deg (prev)
+    idx = to; sync();
+
+    committed = false;
+    flipEnd = (e) => { if (e.target === leaf && e.propertyName === 'transform') commitFlip(); };
+    leaf.addEventListener('transitionend', flipEnd);
+    flipTimer = setTimeout(commitFlip, FLIP_MS + 400);
+  }
+
+  function commitFlip() {
+    if (committed) return;            // exactly once, whichever fires first
+    committed = true;
+    clearTimeout(flipTimer);
+    leaf.removeEventListener('transitionend', flipEnd);
+    renderStaticSpread(idx);
+    leaf.className = 'leaf';
+    leaf.children[0].innerHTML = ''; leaf.children[1].innerHTML = '';
+    isFlipping = false;
+  }
+
+  /* ---------------- phones: one page per screen ---------------- */
+  function mountPhone() {
+    let h = '';
+    for (let i = 0; i < SPREAD_COUNT; i++) h += `<section class="page pg">${pageHTML(i, 'l')}</section><section class="page pg">${pageHTML(i, 'r')}</section>`;
+    book.innerHTML = h;
+  }
+
+  /* ---------------- build / layout ---------------- */
+  function build(i) {
+    theme = i;
+    const t = THEMES[i];
+    themeVars(t);
+    measure(t);
+    if (phone.matches) mountPhone(); else { mountDesktop(); renderStaticSpread(idx); }
+    placeClose();
+  }
+  function count() { return phone.matches ? SPREAD_COUNT * 2 : SPREAD_COUNT; }
 
   function show(n, instant) {
     idx = n;
-    warm(n);
     if (phone.matches) {
-      const el = spreads[n];
+      const el = book.children[n];
       if (el) book.scrollTo({ left: el.offsetLeft, behavior: instant || reduce.matches ? 'auto' : 'smooth' });
     } else {
-      spreads.forEach((sp, k) => sp.classList.toggle('is-cur', k === n));
+      if (isFlipping) commitFlip();
+      renderStaticSpread(n);
     }
     sync();
   }
 
-  function count() { return spreads.length; }
   function sync() {
     btnPrev.hidden = idx <= 0;
     btnNext.hidden = idx >= count() - 1;
     reader.querySelector('.rd-count').textContent = `${idx + 1} / ${count()}`;
-    reader.classList.toggle('at-cover', phone.matches ? idx <= 1 : idx === 0);
-    if (open) warm(idx);
+    const atCover = phone.matches ? idx <= 1 : idx === 0;
+    reader.classList.toggle('at-cover', atCover);
+    placeClose();
+    if (open) preload(phone.matches ? idx >> 1 : idx);
   }
 
-  /* page turn (desktop): the right half of the current spread is a leaf that swings over
-     the spine; its back is the left half of the next spread. Going back is the mirror. */
-  function turn(dir) {
-    if (turning || !open) return;
-    const to = idx + dir;
-    if (to < 0 || to >= count()) return;
-    if (phone.matches) { show(to); return; }
-    if (reduce.matches) { show(to); return; }
-    turning = true;
-    const cur = spreads[idx], nxt = spreads[to];
-    const clone = (sp, half) => {
-      const c = document.createElement('div');
-      c.className = `half half-${half}`;
-      c.appendChild(sp.firstElementChild.cloneNode(true));
-      return c;
-    };
-    const fx = document.createElement('div');
-    fx.className = 'turn';
-    // underneath: the halves that stay still
-    const under = dir > 0 ? [clone(cur, 'l'), clone(nxt, 'r')] : [clone(nxt, 'l'), clone(cur, 'r')];
-    const leaf = document.createElement('div');
-    leaf.className = `leaf leaf-${dir > 0 ? 'r' : 'l'}`;
-    const front = clone(cur, dir > 0 ? 'r' : 'l'); front.classList.add('face-f');
-    const back = clone(nxt, dir > 0 ? 'l' : 'r'); back.classList.add('face-b');
-    leaf.append(front, back);
-    fx.append(...under, leaf);
-    book.appendChild(fx);
-    spreads.forEach((sp) => sp.classList.remove('is-cur'));
-    idx = to; sync();
-    requestAnimationFrame(() => requestAnimationFrame(() => fx.classList.add('go')));
-    // finish exactly once, whichever comes first (transitionend or the fallback timer);
-    // a late timer from an earlier turn can no longer touch this one
-    let finished = false;
-    const onEnd = (e) => { if (e.target === leaf) done(); };
-    const timer = setTimeout(() => done(), 1200);
-    function done() {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      leaf.removeEventListener('transitionend', onEnd);
-      spreads.forEach((sp) => sp.classList.remove('is-cur'));
-      spreads[idx].classList.add('is-cur'); // idx is the target of the latest turn: always exactly one
-      fx.remove();
-      turning = false;
-    }
-    leaf.addEventListener('transitionend', onEnd);
+  // close: the Figma spot on the cover spread (right page, half-frame x 634, y 33)
+  function placeClose() {
+    if (theme < 0 || phone.matches) { btnClose.style.left = btnClose.style.top = ''; return; }
+    if (!reader.classList.contains('at-cover')) { btnClose.style.left = btnClose.style.top = ''; return; }
+    const G = geom(0);
+    btnClose.style.left = innerWidth / 2 + G.P - G.pad - 26 * G.sp + 'px';
+    btnClose.style.top = Math.max(8, G.py + 33 * G.sp) + 'px';
   }
 
-  /* ---------------- input ---------------- */
-  btnPrev.addEventListener('click', () => turn(-1));
-  btnNext.addEventListener('click', () => turn(1));
-  btnClose.addEventListener('click', () => close());
+  // lazy images: once the book is open, fetch the neighbouring spreads' photos
+  function preload(n) {
+    [n - 1, n + 1].forEach((k) => {
+      if (k < 0 || k >= SPREAD_COUNT) return;
+      const s = buildSpread(THEMES[theme], k);
+      (s.left + s.right).replace(/src="([^"]+\.webp[^"]*)"/g, (_, u) => { new Image().src = u; return _; });
+      [s.bleedL, s.bleedR].forEach((b) => { if (b) new Image().src = img(THEMES[theme].key, b[0]); });
+    });
+  }
+
+  function relayout() {
+    if (theme < 0) return;
+    if (phone.matches) { const keep = idx; mountPhone(); show(Math.min(keep, count() - 1), true); return; }
+    if (isFlipping) commitFlip(); else renderStaticSpread(idx);
+    placeClose();
+  }
+
+  /* ---------------- input (ignored while a leaf is turning) ---------------- */
+  btnPrev.addEventListener('click', () => flip(-1));
+  btnNext.addEventListener('click', () => flip(1));
+  btnClose.addEventListener('click', () => { if (!isFlipping) close(); });
   book.addEventListener('click', (e) => {
     const b = e.target.closest('.themes button');
-    if (b && onTheme) onTheme(Number(b.dataset.theme));
+    if (b && onTheme && !isFlipping) onTheme(Number(b.dataset.theme));
   });
 
   window.addEventListener('keydown', (e) => {
     if (!open) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); turn(1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); turn(-1); }
-    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); flip(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); flip(-1); }
+    else if (e.key === 'Escape') { e.preventDefault(); if (!isFlipping) close(); }
   }, true);
 
   // trackpad: one horizontal swipe = one page
@@ -289,9 +355,9 @@
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
     const now = performance.now();
-    if (now < wlock) return;
+    if (now < wlock || isFlipping) return;
     wx += e.deltaX;
-    if (Math.abs(wx) > 40) { turn(wx > 0 ? 1 : -1); wx = 0; wlock = now + 900; }
+    if (Math.abs(wx) > 40) { flip(wx > 0 ? 1 : -1); wx = 0; wlock = now + FLIP_MS + 100; }
   }, { passive: false });
 
   // touch / pen swipe on tablets (phones use native scroll-snap)
@@ -300,7 +366,7 @@
   reader.addEventListener('pointerup', (e) => {
     if (sx === null) return;
     const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) flip(dx < 0 ? 1 : -1);
   });
 
   // phones: keep idx in step with the swipe position
@@ -310,12 +376,20 @@
     if (n !== idx) { idx = n; sync(); }
   }, { passive: true });
 
-  window.addEventListener('resize', layout);
-  phone.addEventListener('change', () => { if (theme >= 0) { const keep = phone.matches ? idx * 2 : Math.floor(idx / 2); build(theme); show(Math.min(keep, count() - 1), true); } });
+  window.addEventListener('resize', relayout);
+  phone.addEventListener('change', () => {
+    if (theme < 0) return;
+    const keep = phone.matches ? idx * 2 : idx >> 1;
+    if (isFlipping) commitFlip();
+    build(theme); show(Math.min(keep, count() - 1), true);
+  });
+  if (document.fonts) document.fonts.ready.then(() => { if (theme >= 0) { measure(THEMES[theme]); relayout(); } });
 
   /* ---------------- API for main.js ---------------- */
   function prepare(i) { // render (hidden) so main.js can measure the cover spread
-    if (i !== theme || !spreads.length) build(i);
+    idx = 0;
+    if (isFlipping) commitFlip();
+    build(i);
     show(0, true);
     reader.classList.add('measuring');
   }
@@ -325,11 +399,13 @@
     document.body.classList.add('is-reading');
     reader.setAttribute('aria-hidden', 'false');
     open = true;
+    sync();
     reader.focus({ preventScroll: true }); // keyboard users land in the reader (arrows / Esc work)
   }
   function close() {
-    if (!open || turning) return;
+    if (!open) return;
     open = false;
+    if (isFlipping) commitFlip();
     show(0, true);
     document.body.classList.remove('is-reading');
     reader.classList.remove('on');
@@ -352,7 +428,7 @@
     cover: (i) => img(THEMES[i].key, 1),
     onClose: (f) => { onClose = f; },
     onTheme: (f) => { onTheme = f; },
-    rect: (sel) => reader.querySelector(`.sp1 ${sel}`).getBoundingClientRect(),
-    scale: () => parseFloat(reader.style.getPropertyValue('--s')) || 1,
+    rect: (sel) => book.querySelector(sel).getBoundingClientRect(),
+    scale: () => geom(0).sp,
   };
 })();

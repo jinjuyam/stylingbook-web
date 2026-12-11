@@ -316,87 +316,91 @@ body {
 .fphoto { position: absolute; display: block; object-fit: cover; user-select: none; }
 
 /* ===================================================================
-   Styling book reader (book.js): Figma "책 내지" spreads, 1440x900.
-   One layout for every theme; a theme only sets the --b-* colours.
-   All sizes, positions and type values are the Figma ones.
+   Styling book reader (book.js): Figma "책 내지" spreads.
+   The window is split 50:50 into two pages. Each page draws its half of the
+   1440x900 frame (720x900) as .grp, positioned and scaled by book.js (--gx/--gy/--sp):
+   --page-pad from the outer edge, ≥32px clear of the spine. Values inside .grp are
+   the Figma ones (right page: Figma x - 720). A theme only sets the --b-* colours.
    =================================================================== */
 .header { transition: opacity 0.3s ease; }
 .is-fullview .header, .is-reading .header { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
 
 .reader {
+  --page-pad: clamp(40px, 4vw, 60px);
+  --spine-strength: 0.12; --highlight: 0.04;
   position: fixed; inset: 0; z-index: 40; overflow: hidden;
   background: var(--b-bg, #efe8d3); color: var(--b-title);
   visibility: hidden; opacity: 0; transition: opacity 0.25s ease, visibility 0s 0.25s;
-  --s: 1; --ox: 0px; --oy: 0px; --k: 1;
 }
 .reader.on { visibility: visible; opacity: 1; transition: opacity 0.25s ease; }
 .reader.measuring { visibility: hidden; opacity: 0; transition: none; }
-.rd-book { position: absolute; inset: 0; overflow: hidden; }
+.reader:focus { outline: none; }
+.rd-book { position: absolute; inset: 0; perspective: 2400px; }
+.rd-measure { position: absolute; left: -10000px; top: 0; width: 720px; height: 900px; visibility: hidden; pointer-events: none; }
+.rd-measure .grp { left: 0; top: 0; transform: none; }
 
-.sp { position: absolute; inset: 0; display: none; }
-.sp.is-cur { display: block; }
-.st { /* the 1440x900 Figma frame, scaled to fit and centred */
-  position: absolute; left: var(--ox); top: var(--oy); width: 1440px; height: 900px;
-  transform: scale(var(--s)); transform-origin: 0 0;
+/* pages */
+.rd-book .page { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; background: var(--b-bg); }
+.base-l { left: 0; }
+.base-r { left: 50%; }
+.page-in { position: absolute; inset: 0; }
+.grp {
+  position: absolute; left: var(--gx, 0px); top: var(--gy, 0px); width: var(--gw, 720px); height: 900px;
+  transform: scale(var(--sp, 1)); transform-origin: 0 0;
 }
-.st > * { position: absolute; margin: 0; }
+.grp > * { position: absolute; margin: 0; }
 
 /* photos: a Figma frame (clip) + the image box inside it (crop comes from the theme data) */
 .ph { overflow: hidden; background: #fff; }
 .ph img { position: absolute; display: block; max-width: none; object-fit: cover; user-select: none; -webkit-user-drag: none; }
 .ph.fill { position: absolute; inset: 0; }
-/* full-bleed half pages: grow (--k) from the spine side so they always reach the window edge */
-.bleed { overflow: hidden; background: #fff; transform: scale(var(--k)); }
-.st .bleed-r { left: 730px; top: -1px; width: 710px; height: 912px; transform-origin: left center; }
-.st .bleed-l { left: 0; top: -1px; width: 710px; height: 901px; transform-origin: right center; }
+/* photo compositions sit centred in their page (book.js sets --cx); labels stay on the margins */
+.grp .ph:not(.edge-l):not(.fill), .grp .cap, .grp .themes { translate: var(--cx, 0px) 0; }
+.bleed { position: absolute; width: 710px; overflow: hidden; background: #fff; transform-origin: 0 0; }
 
-/* type */
-.st .b-logo { left: 60px; top: 124px; width: 125px; height: 21.194px; }
-.st .kick { left: 60px; top: 166px; font: 400 20px/normal var(--font); letter-spacing: -0.4px; color: var(--b-kick); white-space: nowrap; }
-.st .cv-title { left: 60px; top: 444px; font: 500 124px/110px var(--font); letter-spacing: -1.24px; color: var(--b-title); white-space: nowrap; }
-.st .cv-ko { left: 60px; top: 676px; font: 400 18px/24px var(--font-ko); letter-spacing: -0.36px; color: var(--b-body); white-space: nowrap; }
-.st .b-line { left: 60px; top: 779px; width: 610px; height: 1px; background: var(--b-line); }
-.st .b-line-full { width: 1320px; }
-.st .info { top: 808px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: normal; white-space: nowrap; }
+/* type + boxes: left page (Figma x) */
+.grp .b-logo { left: 60px; top: 124px; width: 125px; height: 21.194px; }
+.grp .kick { left: 60px; top: 166px; font: 400 20px/normal var(--font); letter-spacing: -0.4px; color: var(--b-kick); white-space: nowrap; }
+.grp .cv-title { left: 60px; top: 444px; font: 500 124px/110px var(--font); letter-spacing: -1.24px; color: var(--b-title); white-space: nowrap; }
+.grp .cv-ko { left: 60px; top: 676px; font: 400 18px/24px var(--font-ko); letter-spacing: -0.36px; color: var(--b-body); white-space: nowrap; }
+.grp .b-line { left: 60px; top: 779px; width: var(--line-w, 610px); height: 1px; background: var(--b-line); }
+.grp .b-line-r { left: auto; right: 60px; }
+.grp .info { top: 808px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: normal; white-space: nowrap; }
 .info dt { font-family: var(--font); font-weight: 400; letter-spacing: -0.14px; color: var(--b-meta-soft); }
 .info dd { margin: 0; font-family: var(--font); font-weight: 500; letter-spacing: -0.14px; color: var(--b-meta); }
 .info dd.num { letter-spacing: -0.56px; }
-.st .i-1 { left: 60px; }
-.st .i-2 { left: 281px; }
-.st .bl { top: 60px; font: 500 14px/normal var(--font); letter-spacing: -0.14px; color: var(--b-meta); white-space: nowrap; }
-.st .l-atm { left: 60px; }
-.st .l-theme { right: 750px; text-align: right; }
-.st .l-kit { right: 60px; text-align: right; }
-.st .pn { top: 828px; width: 61px; font: 500 14px/normal var(--font); letter-spacing: -0.56px; color: var(--b-meta); }
-.st .pn-l { left: 60px; }
-.st .pn-r { right: 60px; text-align: right; }
-.st .pn.on-photo { color: var(--b-on-photo); }
-.st .cap { font: 400 16px/24px var(--font-ko); letter-spacing: -0.32px; color: var(--b-body); white-space: nowrap; }
-
-/* spread 2 */
-.st .s2-a { left: 146px; top: 149px; width: 438px; height: 562px; }
-.st .s2-cap { left: 146px; top: 727px; width: 438px; text-align: center; white-space: normal; }
-/* spread 3 */
-.st .s3-a { left: 60px; top: 148px; width: 315px; height: 466px; }
-.st .s3-b { left: 395px; top: 208px; width: 315px; height: 466px; }
-.st .s3-cap1 { left: 60px; top: 630px; }
-.st .s3-c { left: 830px; top: 149px; width: 490px; height: 562px; }
-.st .s3-cap2 { left: 882px; top: 727px; width: 438px; text-align: right; }
-/* spread 4 */
-.st .s4-a { left: 0; top: 149px; width: 597px; height: 619px; }
-.st .s4-b { left: 641px; top: 236px; width: 292px; height: 423px; }
-.st .s4-c { left: 953px; top: 391px; width: 427px; height: 377px; }
-.st .s4-d { left: 1119px; top: 149px; width: 261px; height: 222px; }
-.st .s4-cap { left: 641px; top: 675px; }
-/* spread 5 */
-.st .s5-b { left: 842px; top: 292px; width: 538px; height: 476px; }
-.st .s5-cap { left: 1168px; top: 252px; }
-/* spread 6 */
-.st .fin { left: 60px; top: 285px; width: 581px; display: flex; flex-direction: column; gap: 8px; }
+.grp .i-1 { left: 60px; }
+.grp .i-2 { left: 281px; }
+.grp .bl { top: 60px; font: 500 14px/normal var(--font); letter-spacing: -0.14px; color: var(--b-meta); white-space: nowrap; }
+.grp .l-atm { left: 60px; }
+.grp .l-theme { right: 60px; text-align: right; }
+.grp .l-kit { right: 60px; text-align: right; }
+.grp .pn { top: 828px; width: 61px; font: 500 14px/normal var(--font); letter-spacing: -0.56px; color: var(--b-meta); }
+.grp .pn-l { left: 60px; }
+.grp .pn-r { right: 60px; text-align: right; }
+.grp .pn.on-photo { color: var(--b-on-photo); }
+.grp .cap { font: 400 16px/24px var(--font-ko); letter-spacing: -0.32px; color: var(--b-body); white-space: nowrap; }
+.grp .s2-a { left: 146px; top: 149px; width: 438px; height: 562px; }
+.grp .s2-cap { left: 146px; top: 727px; width: 438px; text-align: center; white-space: normal; }
+.grp .s3-a { left: 60px; top: 148px; width: 315px; height: 466px; }
+.grp .s3-b { left: 395px; top: 208px; width: 315px; height: 466px; }
+.grp .s3-cap1 { left: 60px; top: 630px; }
+.grp .s4-a { left: calc(-1 * var(--el, 0px)); top: 149px; width: calc(597px + var(--el, 0px)); height: 619px; }
+.grp .s4-a img { margin-left: var(--el, 0px); }
+.grp .fin { left: 60px; top: 285px; width: 581px; display: flex; flex-direction: column; gap: 8px; }
 .fin-title { margin: 0; font: 500 72px/1.2 var(--font); letter-spacing: -0.72px; color: var(--b-title); }
 .fin-ko { margin: 0; font: 400 18px/24px var(--font-ko); letter-spacing: -0.36px; color: var(--b-body); }
-.st .s6-a { left: 838px; top: 125px; width: 495px; height: 562px; }
-.st .themes { left: 1085px; top: 828px; transform: translateX(-50%); display: flex; gap: 36px; align-items: center; }
+/* right page (Figma x - 720) */
+.grp .s3-c { left: 110px; top: 149px; width: 490px; height: 562px; }
+.grp .s3-cap2 { left: 162px; top: 727px; width: 438px; text-align: right; }
+.grp .s4-b { left: -79px; top: 236px; width: 292px; height: 423px; }
+.grp .s4-c { left: 233px; top: 391px; width: 427px; height: 377px; }
+.grp .s4-d { left: 399px; top: 149px; width: 261px; height: 222px; }
+.grp .s4-cap { left: -79px; top: 675px; }
+.grp .s5-b { left: 122px; top: 292px; width: 538px; height: 476px; }
+.grp .s5-cap { left: 448px; top: 252px; }
+.grp .s6-a { left: 118px; top: 125px; width: 495px; height: 562px; }
+.grp .themes { left: 365px; top: 828px; transform: translateX(-50%); display: flex; gap: 36px; align-items: center; }
 .themes button {
   padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap;
   font: 300 14px/normal var(--font); letter-spacing: -0.14px; color: var(--b-meta-soft);
@@ -405,12 +409,44 @@ body {
 .themes button:disabled { cursor: default; }
 .themes button:not(.is-cur):not(:disabled):hover { color: var(--b-meta); }
 
-/* controls: close = the Figma button (48px, on the cover photo); arrows = Lucide chevrons in the same disc */
+/* the turning leaf: one page wide, hinged on the spine */
+.leaf {
+  position: absolute; top: 0; bottom: 0; width: 50%; z-index: 4; display: none;
+  transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.6, 0.05, 0.25, 1);
+}
+.leaf.on { display: block; }
+.leaf-next { left: 50%; transform-origin: left center; }
+.leaf-prev { left: 0; transform-origin: right center; }
+.leaf-next.go { transform: rotateY(-180deg); }
+.leaf-prev.go { transform: rotateY(180deg); }
+.leaf .face { position: absolute; inset: 0; overflow: hidden; background: var(--b-bg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.leaf .face-b { transform: rotateY(180deg); }
+/* spine-side shadow on both faces; deepens mid-turn and settles back (same 0.8s) */
+.leaf .face::after { content: ""; position: absolute; top: 0; bottom: 0; width: 120px; pointer-events: none; z-index: 2; opacity: 0.5; }
+.leaf .face.is-r::after { left: 0; background: linear-gradient(to right, rgba(0, 0, 0, calc(var(--spine-strength) + 0.04)), rgba(0, 0, 0, 0)); }
+.leaf .face.is-l::after { right: 0; background: linear-gradient(to left, rgba(0, 0, 0, calc(var(--spine-strength) + 0.04)), rgba(0, 0, 0, 0)); }
+.leaf.go .face::after { animation: leafShade 0.8s cubic-bezier(0.6, 0.05, 0.25, 1); }
+@keyframes leafShade { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+/* binding: centre fold, page curl near the spine, light outer edges */
+.rd-fx { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.rd-fx > * { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.rd-fx .spine {
+  left: 50%; width: 56px; transform: translateX(-50%);
+  background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.03) 32%, rgba(0, 0, 0, var(--spine-strength)) 50%, rgba(0, 0, 0, 0.03) 68%, rgba(0, 0, 0, 0) 100%);
+}
+.rd-fx .curl-l { right: 50%; width: 120px; background: linear-gradient(to left, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0)); }
+.rd-fx .curl-r { left: 50%; width: 120px; background: linear-gradient(to right, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0)); }
+.rd-fx .hl-l { left: 0; width: 24px; background: linear-gradient(to right, rgba(255, 255, 255, var(--highlight)), rgba(255, 255, 255, 0)); }
+.rd-fx .hl-r { right: 0; width: 24px; background: linear-gradient(to left, rgba(255, 255, 255, var(--highlight)), rgba(255, 255, 255, 0)); }
+
+/* controls (above pages and binding) */
 .rd-close, .rd-nav {
-  position: absolute; z-index: 3; padding: 0; border: 0; cursor: pointer; border-radius: 50%;
+  position: absolute; z-index: 6; padding: 0; border: 0; cursor: pointer; border-radius: 50%;
   display: grid; place-items: center; background: none;
 }
-.rd-close { left: calc(var(--ox) + 1354px * var(--s)); top: calc(var(--oy) + 33px * var(--s)); width: 48px; height: 48px; }
+.rd-close { right: 8px; top: 8px; width: 48px; height: 48px; }
+.reader.at-cover .rd-close { right: auto; } /* book.js puts it on the Figma spot */
 .rd-close img { display: block; width: 48px; height: 48px; }
 .rd-nav {
   top: 50%; width: 48px; height: 48px; margin-top: -24px; color: #2a2a2a;
@@ -423,45 +459,15 @@ body {
 .rd-close:focus-visible, .rd-nav:focus-visible, .themes button:focus-visible { outline: 2px solid var(--b-title); outline-offset: 2px; }
 .rd-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* page turn: the moving leaf has the current half on its front and the next half on its back */
-.turn { position: absolute; inset: 0; perspective: 2400px; z-index: 2; }
-.half { position: absolute; inset: 0; overflow: hidden; background: var(--b-bg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.half-l { clip-path: inset(0 50% 0 0); }
-.half-r { clip-path: inset(0 0 0 50%); }
-.leaf { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%; transition: transform 0.8s cubic-bezier(0.6, 0.05, 0.25, 1); }
-.leaf .face-b { transform: rotateY(180deg); }
-.turn.go .leaf-r { transform: rotateY(-180deg); }
-.turn.go .leaf-l { transform: rotateY(180deg); }
-
-/* phones: one page per screen, native swipe */
+/* phones: one page per screen, native swipe; no binding effects */
 @media (max-width: 768px) {
-  .rd-book { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .rd-book { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; perspective: none; }
   .rd-book::-webkit-scrollbar { display: none; }
-  .pg { position: relative; flex: none; width: 100vw; height: 100%; overflow: hidden; scroll-snap-align: start; }
-  .pg-r .st { left: calc(var(--ox) - 720px * var(--s)); }
-  .rd-nav { display: none; }
-  .rd-close { left: auto; right: 12px; top: 12px; }
+  .page.pg { position: relative; flex: none; left: auto; width: 100vw; height: 100%; scroll-snap-align: start; }
+  .rd-fx, .rd-nav, .leaf { display: none; }
+  .rd-close, .reader.at-cover .rd-close { left: auto; right: 12px; top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reader, .reader.on, .leaf { transition: none; }
+  .leaf.go .face::after { animation: none; }
 }
-.reader:focus { outline: none; }
-/* close: Figma position on the cover spread; on the other spreads it moves to the corner, clear of the top labels */
-.reader:not(.at-cover) .rd-close { left: auto; right: calc(var(--ox) + 8px); top: calc(var(--oy) + 4px); }
-@media (max-width: 768px) {
-  .reader .rd-close, .reader:not(.at-cover) .rd-close { left: auto; right: 12px; top: 12px; }
-}
-
-/* Page margins (book.js layout() turns --page-pad into --dl / --dr / --el / --line-*):
-   left-page content is --page-pad from the window's left edge, right-page content
-   --page-pad from its right edge; the stage scale and the letterbox don't change it. */
-.reader { --page-pad: 60px; --dl: 0px; --dr: 0px; --el: 0px; --rx: 0px; }
-@media (max-width: 1279px) { .reader { --page-pad: 48px; } }
-@media (max-width: 1023px) { .reader { --page-pad: 40px; } }
-.st .L { translate: var(--dl) 0; }
-.st .R { translate: var(--dr) 0; }
-.st .b-line-page { width: var(--line-w, 610px); }
-.st .b-line-full { width: var(--line-full, 1320px); }
-.st .edge-l { left: calc(-1 * var(--el)); width: calc(597px + var(--el)); }
-.st .edge-l img { margin-left: var(--el); }
-.rd-close { left: calc(var(--ox) + 1354px * var(--s) + var(--rx)); }
