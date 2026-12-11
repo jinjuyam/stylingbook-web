@@ -13,7 +13,7 @@
   const cover = viewer.querySelector('.cover');
   const $ = (sel) => viewer.querySelector(sel);
 
-  const RATIO = 426 / 646; // cover width / height
+  const RATIO = 808 / 1256; // cover width / height (the cover part of the PNG, see .art in style.css)
   const GAP = 24;          // space between a lifted book and the title
   const BOTTOM_MARGIN = 24;
 
@@ -55,12 +55,12 @@
   }
 
   // Book size rule: a lifted book must be fully visible and clear of the title.
-  //   26 + 646k <= innerHeight - bottomMargin - (titleBottom + GAP)
+  //   26 + 631k <= innerHeight - bottomMargin - (titleBottom + GAP)
   function fit() {
     if (phone.matches) { root.style.setProperty('--k', 1); return; }
     const t = titleRow.getBoundingClientRect();
     const avail = innerHeight - BOTTOM_MARGIN - (t.bottom + GAP) - 26;
-    const k = Math.min(1, Math.max(0.3, avail / 646));
+    const k = Math.min(1, Math.max(0.3, avail / 631));
     root.style.setProperty('--k', k.toFixed(4));
   }
   fit();
@@ -151,7 +151,7 @@
   }
 
   function measureBook(i) {
-    const r = books[i].querySelector('img').getBoundingClientRect();
+    const r = books[i].querySelector('.art').getBoundingClientRect();
     return { x0: r.left, y0: r.top, s0: r.width / g.W };
   }
 
@@ -324,7 +324,7 @@
 
   function fill(i) {
     const t = THEMES[i];
-    $('.cimg').src = `assets/book-${i + 1}.png?v=21`;
+    $('.cimg').src = `assets/book-${i + 1}.png?v=22`;
     $('.rphoto').src = `assets/photo-${i + 1}.jpg`;
     $('.lkicker').textContent = `Kitchen Styling Book · ${t.no}`;
     $('.ltitle').innerHTML = t.lines.join('<br>');

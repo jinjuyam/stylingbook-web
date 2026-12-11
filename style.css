@@ -11,7 +11,7 @@
   --ink-soft: rgba(35, 24, 21, 0.6);
   --nav: #6e6a63;
   --scale: 1.08;
-  --gap: 33px;
+  --gap: 53px; /* visual gap between covers (was 33px between the padded PNG boxes) */
   --k: 1; /* book size factor, set by main.js from the window height */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: "Helvetica Neue", Helvetica, Arial, "Pretendard", "Noto Sans KR", sans-serif;
@@ -67,12 +67,12 @@ body {
 .books {
   display: flex; align-items: flex-start; gap: calc(var(--gap) * var(--k));
   width: max-content;
-  padding: 192px 120px 0 calc(321px * var(--k)); /* wrapper top = 110 + 192 = 302 */
+  padding: 192px 120px 0 calc(326px * var(--k)); /* wrapper top = 110 + 192 = 302 */
 }
 
 .book {
   flex: none; display: flex; flex-direction: column; gap: 7px;
-  width: calc(426px * var(--k));
+  width: calc(406px * var(--k));
   padding: 0; border: 0; background: none; text-align: left; font: inherit;
   transform-origin: bottom center;
   transition: transform 0.5s var(--ease), opacity 0.5s var(--ease);
@@ -80,23 +80,33 @@ body {
   cursor: pointer;
 }
 .label {
-  padding-left: 5px;
   font-family: var(--font-ko); font-size: 14px; line-height: 19px;
   letter-spacing: -0.28px; color: #565656; white-space: nowrap;
 }
-.book img {
-  display: block; width: calc(426px * var(--k)); height: calc(646px * var(--k)); object-fit: cover;
-  box-shadow: 1px 4px 10px rgba(36, 40, 58, 0.06);
+/* The cover PNGs (848x1286) carry transparent margins and a page-edge strip on the right
+   (x 818-839). Show only the cover itself (x 10-817, y 8-1263 = 808x1256), so no inner
+   page ever shows outside the cover; book thickness is a thin shadow on the right edge. */
+.art, .front {
+  --crop-w: 104.95%; --crop-h: 102.39%; --crop-x: -1.238%; --crop-y: -0.637%;
+}
+.art {
+  position: relative; display: block; overflow: hidden;
+  width: calc(406px * var(--k)); height: calc(631px * var(--k));
+  box-shadow: 1px 0 0 rgba(35, 24, 21, 0.10), 2px 0 3px rgba(35, 24, 21, 0.08), 1px 4px 10px rgba(36, 40, 58, 0.06);
   transition: box-shadow 0.5s var(--ease);
+}
+.art img, .front img {
+  position: absolute; display: block; max-width: none;
+  width: var(--crop-w); height: var(--crop-h); left: var(--crop-x); top: var(--crop-y);
   user-select: none; -webkit-user-drag: none;
 }
 .book:focus { outline: none; }
-.book:focus-visible img { outline: 2px solid var(--ink); outline-offset: 4px; }
+.book:focus-visible .art { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 .books.has-active .book { opacity: 0.85; }
-/* hovered book slides up out of the shelf (no zoom) so its cut-off bottom is revealed */
+/* hovered book (label + cover, one element) slides up out of the shelf (no zoom) */
 .books .book.is-active { opacity: 1; z-index: 3; transform: translateY(calc(var(--lift, 0px) * -1)); }
-.books .book.is-active img { box-shadow: 0 14px 32px rgba(36, 40, 58, 0.16); }
+.books .book.is-active .art { box-shadow: 1px 0 0 rgba(35, 24, 21, 0.10), 2px 0 3px rgba(35, 24, 21, 0.08), 0 14px 32px rgba(36, 40, 58, 0.16); }
 
 
 /* Phones: scroll-snap, centred book auto-enlarges */
@@ -109,13 +119,13 @@ body {
   .title { font-size: 44px; letter-spacing: -0.9px; }
   .subtitle { padding-block: 0; font-size: 15px; line-height: 19px; }
   .shelf { top: 150px; scroll-snap-type: x mandatory; cursor: auto; }
-  .books { --gap: 24px; --k: 1; padding: 80px calc(50vw - 110px) 0; }
-  .book { width: 220px; scroll-snap-align: center; cursor: pointer; }
-  .book img { width: 220px; height: 334px; }
+  .books { --gap: 34px; --k: 1; padding: 80px calc(50vw - 105px) 0; }
+  .book { width: 210px; scroll-snap-align: center; cursor: pointer; }
+  .art { width: 210px; height: 326px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .book, .book img { transition: none; }
+  .book, .art { transition: none; }
 }
 
 /* ===================================================================
@@ -190,7 +200,6 @@ body {
 .cover { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; will-change: transform; }
 .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .front { box-shadow: 0 30px 60px rgba(0, 0, 0, calc(0.15 * (1 - var(--open)))); }
-.front img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
 .front::after { /* darkens as it turns away */
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--fs);
   background: linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 85%);
