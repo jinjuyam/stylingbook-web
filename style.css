@@ -451,3 +451,17 @@ body {
 @media (max-width: 768px) {
   .reader .rd-close, .reader:not(.at-cover) .rd-close { left: auto; right: 12px; top: 12px; }
 }
+
+/* Page margins (book.js layout() turns --page-pad into --dl / --dr / --el / --line-*):
+   left-page content is --page-pad from the window's left edge, right-page content
+   --page-pad from its right edge; the stage scale and the letterbox don't change it. */
+.reader { --page-pad: 60px; --dl: 0px; --dr: 0px; --el: 0px; --rx: 0px; }
+@media (max-width: 1279px) { .reader { --page-pad: 48px; } }
+@media (max-width: 1023px) { .reader { --page-pad: 40px; } }
+.st .L { translate: var(--dl) 0; }
+.st .R { translate: var(--dr) 0; }
+.st .b-line-page { width: var(--line-w, 610px); }
+.st .b-line-full { width: var(--line-full, 1320px); }
+.st .edge-l { left: calc(-1 * var(--el)); width: calc(597px + var(--el)); }
+.st .edge-l img { margin-left: var(--el); }
+.rd-close { left: calc(var(--ox) + 1354px * var(--s) + var(--rx)); }

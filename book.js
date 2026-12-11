@@ -11,7 +11,7 @@
   Phones (<=768px): one page (half a spread) per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=23';
+  const V = 'v=24';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
 
   const THEMES = [
@@ -41,63 +41,63 @@
     return `<div class="ph ${cls}"><img src="${img(t.key, n)}" alt="" draggable="false" ${eager ? '' : 'loading="lazy" '}decoding="async"
       style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px"></div>`;
   }
-  const top3 = (t, kit) => `<p class="bl l-atm">Atmosphere</p><p class="bl l-theme">${esc(t.name)}</p>${kit ? '<p class="bl l-kit">Kitchen Styling Book</p>' : ''}`;
-  const pnum = (a, b, bWhite) => `<p class="pn pn-l">${a}</p><p class="pn pn-r${bWhite ? ' on-photo' : ''}">${b}</p>`;
-  const logo = '<img class="b-logo" src="assets/book/logo.svg?' + V + '" alt="Kitchenart" width="125" height="21">';
+  const top3 = (t, kit) => `<p class="bl l-atm L">Atmosphere</p><p class="bl l-theme L">${esc(t.name)}</p>${kit ? '<p class="bl l-kit R">Kitchen Styling Book</p>' : ''}`;
+  const pnum = (a, b, bWhite) => `<p class="pn pn-l L">${a}</p><p class="pn pn-r R${bWhite ? ' on-photo' : ''}">${b}</p>`;
+  const logo = '<img class="b-logo L" src="assets/book/logo.svg?' + V + '" alt="Kitchenart" width="125" height="21">';
 
   const SPREADS = [
     // 1. cover spread: big theme name left, main photo right
     (t, P) => `
       ${logo}
-      <p class="kick t-kick">Kitchen Styling Book · ${esc(t.no)}</p>
-      <h2 class="cv-title t-title">${t.lines.map(esc).join('<br>')}</h2>
-      <p class="cv-ko t-ko">${esc(t.ko)}</p>
-      <span class="b-line t-line"></span>
-      <dl class="info i-1 t-i1"><dt>Page</dt><dd class="num">01</dd></dl>
-      <dl class="info i-2 t-i2"><dt>On the table</dt><dd>Casserole · Saucepan · Fry Pan</dd></dl>
+      <p class="kick t-kick L">Kitchen Styling Book · ${esc(t.no)}</p>
+      <h2 class="cv-title t-title L">${t.lines.map(esc).join('<br>')}</h2>
+      <p class="cv-ko t-ko L">${esc(t.ko)}</p>
+      <span class="b-line b-line-page t-line L"></span>
+      <dl class="info i-1 t-i1 L"><dt>Page</dt><dd class="num">01</dd></dl>
+      <dl class="info i-2 t-i2 L"><dt>On the table</dt><dd>Casserole · Saucepan · Fry Pan</dd></dl>
       <div class="bleed bleed-r t-photo">${photo(t, 1, P[0][0], 'fill', true)}</div>`,
     // 2. product shot left / kitchen right
     (t, P) => `
       <div class="bleed bleed-r">${photo(t, 3, P[1][1], 'fill')}</div>
       ${top3(t, false)}
-      ${photo(t, 2, P[1][0], 's2-a')}
-      <p class="cap s2-cap">${lines(t.captions[0])}</p>
+      ${photo(t, 2, P[1][0], 's2-a L')}
+      <p class="cap s2-cap L">${lines(t.captions[0])}</p>
       ${pnum('03', '04', true)}`,
     // 3. three-photo grid
     (t, P) => `
       ${top3(t, true)}
-      ${photo(t, 4, P[2][0], 's3-a')}${photo(t, 5, P[2][1], 's3-b')}
-      <p class="cap s3-cap1">${lines(t.captions[1])}</p>
-      ${photo(t, 6, P[2][2], 's3-c')}
-      <p class="cap s3-cap2">${lines(t.captions[2])}</p>
+      ${photo(t, 4, P[2][0], 's3-a L')}${photo(t, 5, P[2][1], 's3-b L')}
+      <p class="cap s3-cap1 L">${lines(t.captions[1])}</p>
+      ${photo(t, 6, P[2][2], 's3-c R')}
+      <p class="cap s3-cap2 R">${lines(t.captions[2])}</p>
       ${pnum('05', '06')}`,
     // 4. big photo + small collage
     (t, P) => `
       ${top3(t, true)}
-      ${photo(t, 8, P[3][1], 's4-b')}${photo(t, 9, P[3][2], 's4-c')}${photo(t, 10, P[3][3], 's4-d')}
-      <p class="cap s4-cap">${lines(t.captions[3])}</p>
-      ${photo(t, 7, P[3][0], 's4-a')}
+      ${photo(t, 8, P[3][1], 's4-b R')}${photo(t, 9, P[3][2], 's4-c R')}${photo(t, 10, P[3][3], 's4-d R')}
+      <p class="cap s4-cap R">${lines(t.captions[3])}</p>
+      ${photo(t, 7, P[3][0], 's4-a L edge-l')}
       ${pnum('07', '08')}`,
     // 5. kettle spread
     (t, P) => `
       <div class="bleed bleed-l">${photo(t, 11, P[4][0], 'fill')}</div>
-      ${photo(t, 12, P[4][1], 's5-b')}
-      <p class="cap s5-cap">${lines(t.captions[4])}</p>
+      ${photo(t, 12, P[4][1], 's5-b R')}
+      <p class="cap s5-cap R">${lines(t.captions[4])}</p>
       ${top3(t, true)}
       ${pnum('09', '10')}`,
     // 6. last page
     (t, P) => `
       ${logo}
-      <p class="kick">Kitchen Styling Book · Fin</p>
-      <div class="fin">
+      <p class="kick L">Kitchen Styling Book · Fin</p>
+      <div class="fin L">
         <h2 class="fin-title">Everyday objects,<br>timeless style</h2>
         <p class="fin-ko">${esc(t.fin)}</p>
       </div>
-      <span class="b-line b-line-full"></span>
-      <dl class="info i-1"><dt>Page</dt><dd class="num">${esc(t.name)} (${esc(t.no)})</dd></dl>
-      <dl class="info i-2"><dt>Credits</dt><dd>Art Direction &amp; Styling</dd></dl>
-      ${photo(t, 13, P[5][0], 's6-a')}
-      <nav class="themes" aria-label="Themes">${THEMES_ALL.map((x, n) =>
+      <span class="b-line b-line-full L"></span>
+      <dl class="info i-1 L"><dt>Page</dt><dd class="num">${esc(t.name)} (${esc(t.no)})</dd></dl>
+      <dl class="info i-2 L"><dt>Credits</dt><dd>Art Direction &amp; Styling</dd></dl>
+      ${photo(t, 13, P[5][0], 's6-a R')}
+      <nav class="themes R" aria-label="Themes">${THEMES_ALL.map((x, n) =>
         `<button type="button" class="${x.key === t.key ? 'is-cur' : ''}" data-theme="${n}"${x.key === t.key ? ' aria-current="true"' : ''}${THEMES[n] ? '' : ' disabled'}>${String(n + 1).padStart(2, '0')} ${esc(x.name)}</button>`).join('')}</nav>`,
   ];
 
@@ -166,6 +166,27 @@
     reader.style.setProperty('--ox', ex * s + 'px');
     reader.style.setProperty('--oy', ey * s + 'px');
     reader.style.setProperty('--k', k);
+
+    // Page margins: left-page content sits --page-pad from the window's left edge, right-page
+    // content --page-pad from its right edge, whatever the letterbox and the stage scale.
+    // (translate, in stage px; the Figma margins are 60 on both sides of the 1440 frame)
+    const pad = parseFloat(getComputedStyle(reader).getPropertyValue('--page-pad')) || 60;
+    const ox = ex * s;
+    let dl = 0, dr = 0, el = 0, lineW = 610, lineFull = 1320;
+    if (!phone.matches) {
+      dl = (pad - ox - 60 * s) / s;
+      dr = (vw - pad - ox - 1380 * s) / s;
+      el = Math.max(0, pad - 60 * s) / s;                  // left-bleed photos grow back to the edge
+      const photoLeft = ox + 730 * s * 1;                  // .bleed-r left edge (spine side, fixed)
+      lineW = (photoLeft - 2 * pad) / s;                   // cover rule: pad … pad before the photo
+      lineFull = (vw - 2 * pad) / s;                       // last page rule: pad … pad
+    }
+    reader.style.setProperty('--dl', dl + 'px');
+    reader.style.setProperty('--dr', dr + 'px');
+    reader.style.setProperty('--rx', dr * s + 'px');
+    reader.style.setProperty('--el', el + 'px');
+    reader.style.setProperty('--line-w', lineW + 'px');
+    reader.style.setProperty('--line-full', lineFull + 'px');
   }
 
   // lazy images: once the book is open, fetch the neighbours of the page in view
@@ -227,13 +248,22 @@
     spreads.forEach((sp) => sp.classList.remove('is-cur'));
     idx = to; sync();
     requestAnimationFrame(() => requestAnimationFrame(() => fx.classList.add('go')));
-    const done = () => {
-      nxt.classList.add('is-cur');
+    // finish exactly once, whichever comes first (transitionend or the fallback timer);
+    // a late timer from an earlier turn can no longer touch this one
+    let finished = false;
+    const onEnd = (e) => { if (e.target === leaf) done(); };
+    const timer = setTimeout(() => done(), 1200);
+    function done() {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      leaf.removeEventListener('transitionend', onEnd);
+      spreads.forEach((sp) => sp.classList.remove('is-cur'));
+      spreads[idx].classList.add('is-cur'); // idx is the target of the latest turn: always exactly one
       fx.remove();
       turning = false;
-    };
-    leaf.addEventListener('transitionend', (e) => { if (e.target === leaf) done(); }, { once: false });
-    setTimeout(() => { if (turning) done(); }, 1200);
+    }
+    leaf.addEventListener('transitionend', onEnd);
   }
 
   /* ---------------- input ---------------- */
