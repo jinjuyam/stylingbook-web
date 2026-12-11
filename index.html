@@ -4,18 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Styling Book — Kitchenart Library</title>
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body class="is-library">
   <!-- background grain: behind everything, hidden in the full view -->
   <div class="noise" id="noise" aria-hidden="true"></div>
   <header class="header">
     <img class="logo" src="assets/logo.svg" alt="Kitchenart" width="123" height="21">
-    <nav class="nav" aria-label="Main">
-      <a href="#" class="nav-current" aria-current="page">Library</a>
-      <a href="#">Exhibition</a>
-    </nav>
-    <p class="year"><span>2026</span><span>Collection</span></p>
+    <div class="meta">
+      <p class="edition"><span>Digital</span><b>Edition</b></p>
+      <p class="year"><span>2026</span><span>Collection</span></p>
+    </div>
   </header>
 
   <main class="stage">
@@ -55,7 +54,7 @@
         <!-- first leaf under the cover (right page) -->
         <div class="rpage">
           <div class="rhead">
-            <p><b>Library</b><br>Exhibition</p>
+            <p>Digital<br><b>Edition</b></p>
             <p>2026<br>Collection</p>
           </div>
           <img class="rphoto" alt="" draggable="false">
@@ -105,6 +104,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=19"></script>
+  <script src="main.js?v=20"></script>
 </body>
 </html>

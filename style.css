@@ -9,7 +9,7 @@
   --bg: #eae8e3;
   --ink: #231815;
   --ink-soft: rgba(35, 24, 21, 0.6);
-  --nav: #4b4b4a;
+  --nav: #6e6a63;
   --scale: 1.08;
   --gap: 33px;
   --k: 1; /* book size factor, set by main.js from the window height */
@@ -28,23 +28,24 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Header (1440 view) */
+/* Header (Figma 743:394): logo left, a 515px meta block pinned 60px from the right */
 .header { position: absolute; inset: 0 0 auto 0; height: 84px; z-index: 5; font-size: 16px; color: var(--nav); }
 .logo { position: absolute; left: 60px; top: 31px; display: block; }
-.nav, .year {
-  position: absolute; top: 50%; transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; gap: 4px; white-space: nowrap;
+.meta {
+  position: absolute; right: 60px; top: 24px;
+  width: min(515px, calc(100% - 60px - 123px - 80px)); /* never runs into the logo */
+  display: flex; align-items: center; justify-content: space-between;
+  line-height: normal; white-space: nowrap;
 }
-.nav { left: min(calc(50% + 272.5px), calc(100% - 447.5px)); }
-.year { left: min(calc(50% + 624px), calc(100% - 96px)); }
-.nav a { color: inherit; text-decoration: none; }
-.nav-current { font-weight: 800; }
+.edition, .year { display: flex; flex-direction: column; }
+.edition { gap: 4px; }
+.year { gap: 2px; }
+.edition b { font-weight: 700; }
 
-/* Header (1920 view) */
-@media (min-width: 1680px) {
-  .logo { left: 60px; }
-  .nav { left: calc(50% + 486.5px); }
-  .year { left: calc(50% + 864px); }
+/* Tablets */
+@media (max-width: 1024px) {
+  .logo { left: 40px; }
+  .meta { right: 40px; width: min(360px, calc(100% - 40px - 123px - 60px)); font-size: 15px; }
 }
 
 .stage { position: absolute; inset: 0; }
@@ -102,8 +103,8 @@ body {
 @media (max-width: 768px) {
   .header { height: 64px; font-size: 13px; }
   .logo { left: 20px !important; top: 22px; width: 96px; height: auto; }
-  .nav { left: auto !important; right: 110px; transform: translateY(-50%); }
-  .year { left: auto !important; right: 20px; transform: translateY(-50%); }
+  .meta { right: 20px; top: 15px; width: auto; gap: 24px; justify-content: flex-end; }
+  .edition { gap: 2px; }
   .title-row { left: 20px; top: 84px; flex-direction: column; gap: 4px; }
   .title { font-size: 44px; letter-spacing: -0.9px; }
   .subtitle { padding-block: 0; font-size: 15px; line-height: 19px; }
