@@ -385,9 +385,8 @@ body {
 .grp .s3-a { left: 60px; top: 148px; width: 315px; height: 466px; }
 .grp .s3-b { left: 395px; top: 208px; width: 315px; height: 466px; }
 .grp .s3-cap1 { left: 60px; top: 630px; }
-/* runs from the window edge to the page margin on the spine side (lines up with the top-right label) */
-.grp .s4-a { left: calc(-1 * var(--el, 0px)); top: 149px; width: calc(var(--gw, 720px) - 60px + var(--el, 0px)); height: 619px; }
-.grp .s4-a img { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; }
+.grp .s4-a { left: calc(-1 * var(--el, 0px)); top: 149px; width: calc(636px + var(--el, 0px)); height: 619px; } /* Figma 597, a touch wider */
+.grp .s4-a img { margin-left: var(--el, 0px); }
 .grp .fin { left: 60px; top: 285px; width: 581px; display: flex; flex-direction: column; gap: 8px; }
 .fin-title { margin: 0; font: 500 72px/1.2 var(--font); letter-spacing: -0.72px; color: var(--b-title); }
 .fin-ko { margin: 0; font: 400 18px/24px var(--font-ko); letter-spacing: -0.36px; color: var(--b-body); }
