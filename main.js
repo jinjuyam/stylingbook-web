@@ -324,7 +324,7 @@
 
   function fill(i) {
     const t = THEMES[i];
-    $('.cimg').src = `assets/book-${i + 1}.png`;
+    $('.cimg').src = `assets/book-${i + 1}.png?v=21`;
     $('.rphoto').src = `assets/photo-${i + 1}.jpg`;
     $('.lkicker').textContent = `Kitchen Styling Book · ${t.no}`;
     $('.ltitle').innerHTML = t.lines.join('<br>');
