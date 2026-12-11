@@ -440,28 +440,51 @@ body {
 .rd-fx .hl-l { left: 0; width: 24px; background: linear-gradient(to right, rgba(255, 255, 255, var(--highlight)), rgba(255, 255, 255, 0)); }
 .rd-fx .hl-r { right: 0; width: 24px; background: linear-gradient(to left, rgba(255, 255, 255, var(--highlight)), rgba(255, 255, 255, 0)); }
 
-/* controls (above pages and binding) */
-.rd-close, .rd-nav {
-  position: absolute; z-index: 6; padding: 0; border: 0; cursor: pointer; border-radius: 50%;
-  display: grid; place-items: center; background: none;
+/* controls (above pages and binding): small frosted-glass discs + page counter pill, one set */
+.rd-close, .rd-nav, .rd-count {
+  --glass-bg: rgba(255, 255, 255, 0.56); --glass-bg-hover: rgba(255, 255, 255, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.64); --glass-hl: rgba(255, 255, 255, 0.72); --glass-ink: #2a2a2a;
+  z-index: 6; color: var(--glass-ink); background: var(--glass-bg);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hl), 0 4px 12px rgba(0, 0, 0, 0.08);
+  -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
 }
+.reader.is-dark .rd-close, .reader.is-dark .rd-nav, .reader.is-dark .rd-count {
+  --glass-bg: rgba(255, 255, 255, 0.12); --glass-bg-hover: rgba(255, 255, 255, 0.2);
+  --glass-line: rgba(255, 255, 255, 0.2); --glass-hl: rgba(255, 255, 255, 0.16); --glass-ink: #f2f2ee;
+}
+/* dark glass keeps a faint charcoal underlay so the light icon still reads over bright photos */
+.reader.is-dark .rd-close, .reader.is-dark .rd-nav, .reader.is-dark .rd-count {
+  background: linear-gradient(var(--glass-bg), var(--glass-bg)), rgba(28, 28, 26, 0.32);
+}
+@media (hover: hover) {
+  .reader.is-dark .rd-close:hover, .reader.is-dark .rd-nav:hover { background: linear-gradient(var(--glass-bg-hover), var(--glass-bg-hover)), rgba(28, 28, 26, 0.32); }
+}
+.rd-close, .rd-nav {
+  position: absolute; width: 36px; height: 36px; padding: 0; cursor: pointer; border-radius: 50%;
+  display: grid; place-items: center;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.rd-close::before, .rd-nav::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; } /* 44px hit area */
+.rd-close svg, .rd-nav svg { display: block; width: 16px; height: 16px; }
+@media (hover: hover) {
+  .rd-close:hover, .rd-nav:hover { background: var(--glass-bg-hover); transform: scale(1.04); }
+}
+.rd-close:active, .rd-nav:active { transform: scale(0.96); }
 /* close: one fixed spot on every spread, on the same right edge as the next arrow */
-.rd-close { position: fixed; top: 16px; right: 16px; width: 48px; height: 48px; }
-.rd-close, .rd-nav {
-  color: #2a2a2a;
-  background: radial-gradient(circle 34.8px at 24px 13.2px, rgba(255, 255, 255, 0.6), rgba(225, 225, 225, 0.6));
-  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-}
-.rd-nav {
-  top: 50%; width: 48px; height: 48px; margin-top: -24px; color: #2a2a2a;
-  background: radial-gradient(circle 34.8px at 24px 13.2px, rgba(255, 255, 255, 0.6), rgba(225, 225, 225, 0.6));
-  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-}
+.rd-close { position: fixed; top: 16px; right: 16px; }
+.rd-nav { top: 50%; margin-top: -18px; }
 .rd-prev { left: 16px; }
 .rd-next { right: 16px; }
 .rd-nav[hidden] { display: none; }
 .rd-close:focus-visible, .rd-nav:focus-visible, .themes button:focus-visible { outline: 2px solid var(--b-title); outline-offset: 2px; }
-.rd-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reader.is-dark .rd-close:focus-visible, .reader.is-dark .rd-nav:focus-visible { outline-color: #f2f2ee; }
+.rd-count {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0;
+  height: 28px; padding: 0 12px; border-radius: 14px; display: flex; align-items: center;
+  font: 500 12px/1 var(--font); letter-spacing: 0.48px; white-space: nowrap; font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
 
 /* phones: one page per screen, native swipe; no binding effects */
 @media (max-width: 768px) {
@@ -470,6 +493,7 @@ body {
   .page.pg { position: relative; flex: none; left: auto; width: 100vw; height: 100%; scroll-snap-align: start; }
   .rd-fx, .rd-nav, .leaf { display: none; }
   .rd-close { top: 12px; right: 12px; }
+  .rd-count { bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reader, .reader.on, .leaf { transition: none; }

@@ -18,7 +18,7 @@
   Phones (<=768px): one page per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=27';
+  const V = 'v=28';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
   const GUTTER = 32;           // min clearance from the spine, both pages (px)
   const FLIP_MS = 800;         // keep in step with .leaf transition in style.css
@@ -125,6 +125,7 @@
       .forEach(([k, v]) => reader.style.setProperty('--b-' + k, v));
     reader.style.setProperty('--spine-strength', t.spine);
     reader.style.setProperty('--highlight', t.highlight);
+    reader.classList.toggle('is-dark', !!t.dark); // Quiet Charcoal: light-on-dark glass controls
   }
 
   /* measure each page's content once per theme (no transforms, no images) */
@@ -298,7 +299,7 @@
   function sync() {
     btnPrev.hidden = idx <= 0;
     btnNext.hidden = idx >= count() - 1;
-    reader.querySelector('.rd-count').textContent = `${idx + 1} / ${count()}`;
+    reader.querySelector('.rd-count').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(count()).padStart(2, '0')}`;
     const atCover = phone.matches ? idx <= 1 : idx === 0;
     reader.classList.toggle('at-cover', atCover);
     if (open) preload(phone.matches ? idx >> 1 : idx);
