@@ -327,9 +327,9 @@ body {
 .page-in { position: absolute; inset: 0; }
 .grp {
   position: absolute; left: var(--gx, 0px); top: var(--gy, 0px); width: var(--gw, 720px); height: 900px;
-  transform: scale(var(--sp, 1)); transform-origin: 0 0;
+  transform: scale(var(--sp, 1)); transform-origin: 0 0; pointer-events: none; /* a full-bleed photo under it stays clickable */
 }
-.grp > * { position: absolute; margin: 0; }
+.grp > * { position: absolute; margin: 0; pointer-events: auto; }
 
 /* photos: a Figma frame (clip) + the image box inside it (crop comes from the theme data) */
 .ph { overflow: hidden; background: #fff; }

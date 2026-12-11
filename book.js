@@ -18,15 +18,15 @@
   Phones (<=768px): one page per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=38';
+  const V = 'v=39';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
   const GUTTER = 32;           // min clearance from the spine, both pages (px)
   const FLIP_MS = 800;         // keep in step with .leaf transition in style.css
 
   const THEMES = [
     {
-      // spread 4 hotspots: x / y = % of the photo itself (adjust freely); product = index in products(t)
-      hotspots: [{ photo: 's4-a', product: 0, x: 23, y: 56 }, { photo: 's4-a', product: 1, x: 41, y: 58 }, { photo: 's4-a', product: 2, x: 63, y: 62 }],
+      // page 04 hotspots: x / y = % of the photo itself (adjust freely); product = index in products(t)
+      hotspots: [{ photo: 's2-r', product: 0, x: 35, y: 44 }, { photo: 's2-r', product: 1, x: 61, y: 44 }, { photo: 's2-r', product: 2, x: 58, y: 53 }],
       key: 'wood', no: 'No.1', mpos: {"1":"48% 60%","3":"52% 42%","7":"43% 50%","11":"50% 44%"}, lines: ['Warm', 'Wood'], name: 'Warm Wood', paper: '#eae3cf',
       ko: '따뜻한 우드 주방', fin: '일상의 주방에 자연스럽게 스며드는 온기',
       spine: 0.12, highlight: 0.04,
@@ -42,9 +42,9 @@
         [{ x: -77, y: 0, w: 572, h: 572 }],
       ],
     },
-    {"hotspots":[{"photo":"s4-a","product":1,"x":35,"y":43},{"photo":"s4-c","product":0,"x":51,"y":47}],"key":"green","mpos":{"1":"48% 41%","3":"56% 50%","7":"43% 50%","11":"50% 44%"},"no":"No.2","lines":["Sage","Green"],"name":"Sage Green","paper":"#ccd3b9","ko":"싱그러운 세이지 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#ccd3b9","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["싱그러운 색감으로 채우는 일상의 여유","자연의 색을 담은 따뜻한 한 끼","싱그러운 색감으로 완성하는 식탁",["편안한 색감,","한결 여유로운 주방"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":0,"y":0,"w":746,"h":1114}],[{"x":-15,"y":-78,"w":453,"h":680},{"x":-432,"y":-17,"w":1416,"h":944}],[{"x":-31,"y":0,"w":472,"h":472},{"x":1,"y":-2,"w":314,"h":471},{"x":-230,"y":-131,"w":1039,"h":693}],[{"x":-115,"y":-11,"w":962,"h":642},{"x":-3,"y":-19,"w":295,"h":442},{"x":-5,"y":-30,"w":438,"h":438},{"x":-24,"y":-11,"w":294,"h":441}],[{"x":0,"y":-23,"w":710,"h":1065},{"x":-6,"y":-95,"w":585,"h":585}],[{"x":-77,"y":0,"w":572,"h":572}]]},
-    {"hotspots":[{"photo":"s4-a","product":0,"x":28,"y":58},{"photo":"s4-a","product":1,"x":58,"y":61},{"photo":"s4-a","product":2,"x":68,"y":48}],"key":"white","mpos":{"1":"50% 55%","3":"52% 59%","7":"45% 47%","11":"50% 50%"},"no":"No.3","lines":["Clean","White"],"name":"Clean White","paper":"#f2f2f2","ko":"단정한 화이트 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#f2f2f2","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["깨끗한 색감 위에 더해지는 맛있는 일상.","깨끗한 색감에 온기를 더한 한 끼","세 가지 아이템으로 완성한 정돈된 주방",["자주 쓰는 건 손 닿는 곳에,","꺼내 두어도 예쁘게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-54,"y":-111,"w":819,"h":1023}],[{"x":-16,"y":-71,"w":470,"h":705},{"x":-35,"y":-206,"w":745,"h":1118}],[{"x":-19,"y":-32,"w":354,"h":531},{"x":-42,"y":0,"w":520,"h":780},{"x":0,"y":-136,"w":490,"h":735}],[{"x":-41,"y":-48,"w":756,"h":756},{"x":-15,"y":-109,"w":373,"h":560},{"x":-369,"y":-112,"w":885,"h":590},{"x":-70,"y":-31,"w":401,"h":267}],[{"x":0,"y":-82,"w":710,"h":1065},{"x":-60,"y":-115,"w":658,"h":658}],[{"x":-77,"y":0,"w":572,"h":572}]]},
-    {"hotspots":[{"photo":"s4-a","product":2,"x":22,"y":62},{"photo":"s4-a","product":0,"x":43,"y":56},{"photo":"s4-a","product":1,"x":54,"y":65}],"key":"charcoal","mpos":{"1":"50% 50%","3":"47% 55%","7":"58% 50%","11":"50% 53%"},"no":"No.4","lines":["Quiet","Charcoal"],"name":"Quiet Charcoal","paper":"#545454","ko":"차분한 차콜 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.32,"highlight":0.06,"dark":true,"colors":{"bg":"#545454","title":"#ffffff","body":"#ffffff","kick":"#ffffffcc","meta":"#ffffff","metaSoft":"#ffffffcc","line":"rgba(255,255,255,0.1)","onPhoto":"#ffffff"},"captions":["뚜껑을 여는 순간, 주방에 온기가 번져요.","차분한 공간에서 즐기는 요리의 순간","깊이 있는 색감으로 완성하는 식탁",["쓰임새는 편안하게,","공간은 한층 더 세련되게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-9,"y":1,"w":728,"h":910}],[{"x":-13,"y":-74,"w":464,"h":696},{"x":-364,"y":-112,"w":1536,"h":1024}],[{"x":0,"y":-89,"w":370,"h":555},{"x":1,"y":-2,"w":314,"h":471},{"x":-246,"y":-84,"w":982,"h":654}],[{"x":-256,"y":-11,"w":962,"h":642},{"x":-12,"y":-26,"w":317,"h":476},{"x":-117,"y":-64,"w":662,"h":441},{"x":-8,"y":-141,"w":269,"h":403}],[{"x":0,"y":-113,"w":710,"h":1065},{"x":-40,"y":-81,"w":602,"h":602}],[{"x":-48,"y":-6,"w":574,"h":574}]]},
+    {"hotspots":[{"photo":"s2-r","product":0,"x":45,"y":48},{"photo":"s2-r","product":1,"x":65,"y":52},{"photo":"s2-r","product":2,"x":54,"y":63}],"key":"green","mpos":{"1":"48% 41%","3":"56% 50%","7":"43% 50%","11":"50% 44%"},"no":"No.2","lines":["Sage","Green"],"name":"Sage Green","paper":"#ccd3b9","ko":"싱그러운 세이지 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#ccd3b9","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["싱그러운 색감으로 채우는 일상의 여유","자연의 색을 담은 따뜻한 한 끼","싱그러운 색감으로 완성하는 식탁",["편안한 색감,","한결 여유로운 주방"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":0,"y":0,"w":746,"h":1114}],[{"x":-15,"y":-78,"w":453,"h":680},{"x":-432,"y":-17,"w":1416,"h":944}],[{"x":-31,"y":0,"w":472,"h":472},{"x":1,"y":-2,"w":314,"h":471},{"x":-230,"y":-131,"w":1039,"h":693}],[{"x":-115,"y":-11,"w":962,"h":642},{"x":-3,"y":-19,"w":295,"h":442},{"x":-5,"y":-30,"w":438,"h":438},{"x":-24,"y":-11,"w":294,"h":441}],[{"x":0,"y":-23,"w":710,"h":1065},{"x":-6,"y":-95,"w":585,"h":585}],[{"x":-77,"y":0,"w":572,"h":572}]]},
+    {"hotspots":[{"photo":"s2-r","product":0,"x":30,"y":63},{"photo":"s2-r","product":1,"x":61,"y":67},{"photo":"s2-r","product":2,"x":72,"y":43}],"key":"white","mpos":{"1":"50% 55%","3":"52% 59%","7":"45% 47%","11":"50% 50%"},"no":"No.3","lines":["Clean","White"],"name":"Clean White","paper":"#f2f2f2","ko":"단정한 화이트 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#f2f2f2","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["깨끗한 색감 위에 더해지는 맛있는 일상.","깨끗한 색감에 온기를 더한 한 끼","세 가지 아이템으로 완성한 정돈된 주방",["자주 쓰는 건 손 닿는 곳에,","꺼내 두어도 예쁘게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-54,"y":-111,"w":819,"h":1023}],[{"x":-16,"y":-71,"w":470,"h":705},{"x":-35,"y":-206,"w":745,"h":1118}],[{"x":-19,"y":-32,"w":354,"h":531},{"x":-42,"y":0,"w":520,"h":780},{"x":0,"y":-136,"w":490,"h":735}],[{"x":-41,"y":-48,"w":756,"h":756},{"x":-15,"y":-109,"w":373,"h":560},{"x":-369,"y":-112,"w":885,"h":590},{"x":-70,"y":-31,"w":401,"h":267}],[{"x":0,"y":-82,"w":710,"h":1065},{"x":-60,"y":-115,"w":658,"h":658}],[{"x":-77,"y":0,"w":572,"h":572}]]},
+    {"hotspots":[{"photo":"s2-r","product":0,"x":44,"y":57},{"photo":"s2-r","product":1,"x":56,"y":67},{"photo":"s2-r","product":2,"x":28,"y":66}],"key":"charcoal","mpos":{"1":"50% 50%","3":"47% 55%","7":"58% 50%","11":"50% 53%"},"no":"No.4","lines":["Quiet","Charcoal"],"name":"Quiet Charcoal","paper":"#545454","ko":"차분한 차콜 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.32,"highlight":0.06,"dark":true,"colors":{"bg":"#545454","title":"#ffffff","body":"#ffffffe0","kick":"#ffffffcc","meta":"#ffffff","metaSoft":"#ffffffcc","line":"rgba(255,255,255,0.1)","onPhoto":"#ffffff"},"captions":["뚜껑을 여는 순간, 주방에 온기가 번져요.","차분한 공간에서 즐기는 요리의 순간","깊이 있는 색감으로 완성하는 식탁",["쓰임새는 편안하게,","공간은 한층 더 세련되게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-9,"y":1,"w":728,"h":910}],[{"x":-13,"y":-74,"w":464,"h":696},{"x":-364,"y":-112,"w":1536,"h":1024}],[{"x":0,"y":-89,"w":370,"h":555},{"x":1,"y":-2,"w":314,"h":471},{"x":-246,"y":-84,"w":982,"h":654}],[{"x":-256,"y":-11,"w":962,"h":642},{"x":-12,"y":-26,"w":317,"h":476},{"x":-117,"y":-64,"w":662,"h":441},{"x":-8,"y":-141,"w":269,"h":403}],[{"x":0,"y":-113,"w":710,"h":1065},{"x":-40,"y":-81,"w":602,"h":602}],[{"x":-48,"y":-6,"w":574,"h":574}]]},
   ];
 
   // names for the theme list on the last page (all four, even before their pages exist)
@@ -53,28 +53,28 @@
     { key: 'white', name: 'Clean White' }, { key: 'charcoal', name: 'Quiet Charcoal' },
   ];
 
-  /* ---------------- products for the spread-4 hotspots ----------------
+  /* ---------------- products for the page-04 hotspots ----------------
      Placeholder copy per theme until real product data is supplied (t.products overrides). */
   function products(t) {
     if (t.products) return t.products;
     return [
-      { cat: 'Casserole', name: '세라믹 양수냄비 20cm', price: '가격 준비 중', img: [3, 0],
+      { cat: 'Casserole', name: '세라믹 양수냄비 20cm', price: '59,000원', img: [3, 0],
         desc: `${t.ko}에 어울리는 ${t.name} 컬러의 양수냄비예요. 넉넉한 깊이로 국물 요리와 찜 요리에 두루 쓰기 좋아요. (자리표시 설명)`,
         tags: [t.name, '인덕션 사용', '세라믹 코팅'] },
-      { cat: 'Saucepan', name: '세라믹 편수냄비 18cm', price: '가격 준비 중', img: [3, 0],
+      { cat: 'Saucepan', name: '세라믹 편수냄비 18cm', price: '45,000원', img: [3, 0],
         desc: `한 손으로 가볍게 쓰는 편수냄비예요. 우드 손잡이가 ${t.name} 주방의 분위기를 살려줘요. (자리표시 설명)`,
         tags: [t.name, '우드 손잡이', '1-2인 요리'] },
-      { cat: 'Fry Pan', name: '세라믹 프라이팬 28cm', price: '가격 준비 중', img: [3, 0],
+      { cat: 'Fry Pan', name: '세라믹 프라이팬 28cm', price: '39,000원', img: [3, 0],
         desc: `매일 쓰는 프라이팬도 꺼내 두고 싶게. 고르게 열이 전달돼 굽기와 볶음에 좋아요. (자리표시 설명)`,
         tags: [t.name, '논스틱', '인덕션 사용'] },
     ];
   }
   // a hotspot sits on the photo: desktop = Figma px inside the photo box; phones = placed by placeSpots()
-  const HS_IMG = { 's4-a': 7, 's4-b': 8, 's4-c': 9, 's4-d': 10 };
-  const HS_BOX = { 's4-a': [636, 619], 's4-b': [292, 423], 's4-c': [427, 377], 's4-d': [261, 222] };
+  const HS_IMG = { 's2-r': 3, 's4-a': 7, 's4-b': 8, 's4-c': 9, 's4-d': 10 };
+  const HS_BOX = { 's2-r': [710, 912], 's4-a': [636, 619], 's4-b': [292, 423], 's4-c': [427, 377], 's4-d': [261, 222] };
   const spotBtn = (t, h, style) => `<button type="button" class="hs" data-product="${h.product}" aria-label="${esc(products(t)[h.product].name)} 정보 보기" style="${style}"><i></i></button>`;
   function spotsFor(t, cls, crop) {
-    const [bw, bh] = HS_BOX[cls];
+    const [bw, bh] = cls === 's2-r' ? [710, Math.min(912, crop.y + crop.h)] : HS_BOX[cls];
     return (t.hotspots || []).filter((h) => h.photo === cls).map((h) => {
       const x = crop.x + (h.x / 100) * crop.w, y = crop.y + (h.y / 100) * crop.h;
       if (x < 16 || x > bw - 16 || y < 16 || y > bh - 16) return ''; // not in the visible part
@@ -115,7 +115,7 @@
         right: '', bleedR: [1, P[0][0], true] };
       case 1: return { // product shot left / kitchen right
         left: `${atm(t)}${photo(t, 2, P[1][0], 's2-a')}<p class="cap s2-cap">${lines(t.captions[0])}</p>${pnL('03')}`,
-        right: pnR('04', true), bleedR: [3, P[1][1]] };
+        right: pnR('04', true), bleedR: [3, P[1][1], false, 's2-r'] };
       case 2: return { // three-photo grid
         left: `${atm(t)}${photo(t, 4, P[2][0], 's3-a')}${photo(t, 5, P[2][1], 's3-b')}<p class="cap s3-cap1">${lines(t.captions[1])}</p>${pnL('05')}`,
         right: `${kit}${photo(t, 6, P[2][2], 's3-c')}<p class="cap s3-cap2">${lines(t.captions[2])}</p>${pnR('06')}` };
@@ -315,13 +315,13 @@
       const c = bl[1], fh = Math.min(left ? 901 : 912, c.y + c.h); // the photo may end before the box
       const k = Math.max(G.P / 710, G.vh / fh);
       const x = left ? G.P - 710 * k : 0;
-      bst = `left:${x}px;top:${(G.vh - fh * k) / 2}px;height:${fh}px;transform:scale(${k})`;
+      bst = `left:${x}px;top:${(G.vh - fh * k) / 2}px;height:${fh}px;transform:scale(${k});--hs-k:${1 / k}`;
     }
     return { t, s, left, vars, bl, bst };
   }
   function pageHTML(i, side) {
     const { t, s, left, vars, bl, bst } = pageGeo(i, side);
-    const bleed = bl ? `<div class="bleed ${left ? 'bleed-l' : 'bleed-r t-photo'}" style="${bst}">${photo(t, bl[0], bl[1], 'fill', bl[2])}</div>` : '';
+    const bleed = bl ? `<div class="bleed ${left ? 'bleed-l' : 'bleed-r t-photo'}" style="${bst}">${photo(t, bl[0], bl[1], 'fill', bl[2], bl[3] ? spotsFor(t, bl[3], bl[1]) : '')}</div>` : '';
     const c = split(left ? s.left : s.right);
     return `<div class="page-in" data-spread="${i}" style="${vars}">${bleed}<div class="grp ${left ? 'pl' : 'pr'}">${c.grp}</div>${c.lbl}</div>`;
   }
@@ -482,7 +482,7 @@
     if (isFlipping) commitFlip(); else renderStaticSpread(idx);
   }
 
-  /* ---------------- product panel (spread 4 hotspots) ---------------- */
+  /* ---------------- product panel (page 04 hotspots) ---------------- */
   const panel = reader.querySelector('.rd-panel'), dim = reader.querySelector('.rd-dim');
   let panelOpen = false, panelFrom = null;
   function openPanel(k, from) {

@@ -282,7 +282,7 @@
   };
 
   function fill(i) {
-    $('.cimg').src = `assets/book-${i + 1}.png?v=38`;
+    $('.cimg').src = `assets/book-${i + 1}.png?v=39`;
     viewer.style.setProperty('--paper', SB.has(i) ? SB.themes[i].colors.bg : THEMES[i].paper);
     if (SB.has(i)) { SB.prepare(i); paintScene(0); } // reader built (hidden) + its spread 1 in the book
   }
@@ -356,7 +356,7 @@
     const ov = document.createElement('div');
     ov.className = 'm-cover';
     ov.setAttribute('aria-hidden', 'true');
-    ov.innerHTML = `<div class="m-leaf" style="width:${r.width}px;height:${r.height}px"><img src="assets/book-${i + 1}.png?v=38" alt="" draggable="false"><i class="m-shade"></i></div>`;
+    ov.innerHTML = `<div class="m-leaf" style="width:${r.width}px;height:${r.height}px"><img src="assets/book-${i + 1}.png?v=39" alt="" draggable="false"><i class="m-shade"></i></div>`;
     document.body.appendChild(ov);
     return [ov, ov.firstElementChild, ov.querySelector('.m-shade')];
   }
@@ -515,7 +515,23 @@
   /* =================================================================
      Drag (mouse) + circle cursor
      ================================================================= */
-  const drag = { on: false, x: 0, left: 0, moved: false };
+  const drag = { on: false, x: 0, left: 0, moved: false, lastX: 0, lastT: 0, v: 0 };
+
+  /* ---- smooth shelf scroll: wheel + drag ease toward a target; a flick keeps gliding ---- */
+  let sTarget = 0, sPos = 0, sRaf = 0;
+  const clampLeft = (v) => Math.max(0, Math.min(shelf.scrollWidth - shelf.clientWidth, v));
+  function shelfTick() {
+    sPos += (sTarget - sPos) * (reduce.matches ? 1 : 0.1);
+    if (Math.abs(sTarget - sPos) < 0.5) sPos = sTarget;
+    shelf.scrollLeft = sPos;
+    sRaf = sPos === sTarget ? 0 : requestAnimationFrame(shelfTick);
+  }
+  function glideTo(x) {
+    if (!sRaf) sPos = shelf.scrollLeft;               // start from wherever the shelf is now
+    sTarget = clampLeft(x);
+    if (!sRaf) sRaf = requestAnimationFrame(shelfTick);
+  }
+  function stopGlide() { cancelAnimationFrame(sRaf); sRaf = 0; }
 
   /* ---- circle cursor (spread / full view): follows the mouse with a light lerp ---- */
   const cursorEl = document.getElementById('cursor');
@@ -574,21 +590,34 @@
       if (!drag.moved && Math.abs(dx) > 5) {
         drag.moved = true; shelf.classList.add('dragging');
       }
-      if (drag.moved) shelf.scrollLeft = drag.left - dx;
+      if (drag.moved) {
+        const now = performance.now(), dt = now - drag.lastT;
+        if (dt > 0) drag.v = drag.v * 0.6 + ((e.clientX - drag.lastX) / dt) * 0.4;   // px/ms, smoothed
+        drag.lastX = e.clientX; drag.lastT = now;
+        glideTo(drag.left - dx);
+      }
     }
   });
   document.documentElement.addEventListener('mouseleave', () => { inWindow = false; });
   shelf.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || state !== 'lib') return;
-    drag.on = true; drag.moved = false; drag.x = e.clientX; drag.left = shelf.scrollLeft;
+    stopGlide();
+    drag.on = true; drag.moved = false; drag.x = drag.lastX = e.clientX; drag.left = shelf.scrollLeft;
+    drag.lastT = performance.now(); drag.v = 0;
   });
   window.addEventListener('pointerup', () => {
     if (!drag.on) return;
     drag.on = false; shelf.classList.remove('dragging');
+    // flick: keep sliding in the drag direction (ignored if the mouse stopped before letting go)
+    if (drag.moved && performance.now() - drag.lastT < 80) glideTo(sTarget - drag.v * 260);
     setTimeout(() => { drag.moved = false; }, 0);
   });
   shelf.addEventListener('wheel', (e) => {
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { shelf.scrollLeft += e.deltaY; e.preventDefault(); }
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      const d = e.deltaY * (e.deltaMode === 1 ? 40 : 1);   // line-mode wheels (Firefox) report lines
+      glideTo((sRaf ? sTarget : shelf.scrollLeft) + d);
+    }
   }, { passive: false });
 
   /* ---- click a book: open it ---- */
