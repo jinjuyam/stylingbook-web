@@ -18,7 +18,7 @@
   Phones (<=768px): one page per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=28';
+  const V = 'v=29';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
   const GUTTER = 32;           // min clearance from the spine, both pages (px)
   const FLIP_MS = 800;         // keep in step with .leaf transition in style.css
@@ -40,6 +40,9 @@
         [{ x: -77, y: 0, w: 572, h: 572 }],
       ],
     },
+    {"key":"green","no":"No.2","lines":["Sage","Green"],"name":"Sage Green","paper":"#ccd3b9","ko":"싱그러운 세이지 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#ccd3b9","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["싱그러운 색감으로 채우는 일상의 여유","자연의 색을 담은 따뜻한 한 끼","싱그러운 색감으로 완성하는 식탁",["편안한 색감,","한결 여유로운 주방"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":0,"y":0,"w":746,"h":1114}],[{"x":-15,"y":-78,"w":453,"h":680},{"x":-432,"y":-17,"w":1416,"h":944}],[{"x":-31,"y":0,"w":472,"h":472},{"x":1,"y":-2,"w":314,"h":471},{"x":-230,"y":-131,"w":1039,"h":693}],[{"x":-115,"y":-11,"w":962,"h":642},{"x":-3,"y":-19,"w":295,"h":442},{"x":-5,"y":-30,"w":438,"h":438},{"x":-24,"y":-11,"w":294,"h":441}],[{"x":0,"y":-23,"w":710,"h":1065},{"x":-6,"y":-95,"w":585,"h":585}],[{"x":-77,"y":0,"w":572,"h":572}]]},
+    {"key":"white","no":"No.3","lines":["Clean","White"],"name":"Clean White","paper":"#f2f2f2","ko":"단정한 화이트 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#f2f2f2","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["깨끗한 색감 위에 더해지는 맛있는 일상.","깨끗한 색감에 온기를 더한 한 끼","세 가지 아이템으로 완성한 정돈된 주방",["자주 쓰는 건 손 닿는 곳에,","꺼내 두어도 예쁘게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-54,"y":-111,"w":819,"h":1023}],[{"x":-16,"y":-71,"w":470,"h":705},{"x":-35,"y":-206,"w":745,"h":1118}],[{"x":-19,"y":-32,"w":354,"h":531},{"x":-42,"y":0,"w":520,"h":780},{"x":0,"y":-136,"w":490,"h":735}],[{"x":-41,"y":-48,"w":756,"h":756},{"x":-15,"y":-109,"w":373,"h":560},{"x":-369,"y":-112,"w":885,"h":590},{"x":-70,"y":-31,"w":401,"h":267}],[{"x":0,"y":-82,"w":710,"h":1065},{"x":-60,"y":-115,"w":658,"h":658}],[{"x":-77,"y":0,"w":572,"h":572}]]},
+    {"key":"charcoal","no":"No.4","lines":["Quiet","Charcoal"],"name":"Quiet Charcoal","paper":"#545454","ko":"차분한 차콜 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.32,"highlight":0.06,"dark":true,"colors":{"bg":"#545454","title":"#ffffff","body":"#ffffff","kick":"#ffffffcc","meta":"#ffffff","metaSoft":"#ffffffcc","line":"rgba(255,255,255,0.1)","onPhoto":"#ffffff"},"captions":["뚜껑을 여는 순간, 주방에 온기가 번져요.","차분한 공간에서 즐기는 요리의 순간","깊이 있는 색감으로 완성하는 식탁",["쓰임새는 편안하게,","공간은 한층 더 세련되게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-9,"y":1,"w":728,"h":910}],[{"x":-13,"y":-74,"w":464,"h":696},{"x":-364,"y":-112,"w":1536,"h":1024}],[{"x":0,"y":-89,"w":370,"h":555},{"x":1,"y":-2,"w":314,"h":471},{"x":-246,"y":-84,"w":982,"h":654}],[{"x":-256,"y":-11,"w":962,"h":642},{"x":-12,"y":-26,"w":317,"h":476},{"x":-117,"y":-64,"w":662,"h":441},{"x":-8,"y":-141,"w":269,"h":403}],[{"x":0,"y":-113,"w":710,"h":1065},{"x":-40,"y":-81,"w":602,"h":602}],[{"x":-48,"y":-6,"w":574,"h":574}]]},
   ];
 
   // names for the theme list on the last page (all four, even before their pages exist)
@@ -62,7 +65,7 @@
   }
   const atm = (t) => `<p class="bl l-atm">Atmosphere</p><p class="bl l-theme">${esc(t.name)}</p>`;
   const kit = '<p class="bl l-kit">Kitchen Styling Book</p>';
-  const logo = '<img class="b-logo" src="assets/book/logo.svg?' + V + '" alt="Kitchenart" width="125" height="21">';
+  const logo = (t) => `<img class="b-logo" src="assets/book/${t.dark ? 'logo-light' : 'logo'}.svg?${V}" alt="Kitchenart" width="125" height="21">`;
   const pnL = (a) => `<p class="pn pn-l">${a}</p>`;
   const pnR = (b, white) => `<p class="pn pn-r${white ? ' on-photo' : ''}">${b}</p>`;
 
@@ -71,7 +74,7 @@
     const P = t.photos;
     switch (i) {
       case 0: return { // cover spread: big theme name left, main photo right
-        left: `${logo}
+        left: `${logo(t)}
           <p class="kick t-kick">Kitchen Styling Book · ${esc(t.no)}</p>
           <h2 class="cv-title t-title">${t.lines.map(esc).join('<br>')}</h2>
           <p class="cv-ko t-ko">${esc(t.ko)}</p>
@@ -92,7 +95,7 @@
         left: `${atm(t)}${pnL('09')}`,
         right: `${kit}${photo(t, 12, P[4][1], 's5-b')}<p class="cap s5-cap">${lines(t.captions[4])}</p>${pnR('10')}`, bleedL: [11, P[4][0]] };
       default: return { // last page
-        left: `${logo}
+        left: `${logo(t)}
           <p class="kick">Kitchen Styling Book · Fin</p>
           <div class="fin"><h2 class="fin-title">Everyday objects,<br>timeless style</h2><p class="fin-ko">${esc(t.fin)}</p></div>
           <span class="b-line fluid"></span>
