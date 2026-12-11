@@ -15,7 +15,7 @@
   --k: 1; /* book size factor, set by main.js from the window height */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: "Helvetica Neue", Helvetica, Arial, "Pretendard", "Noto Sans KR", sans-serif;
-  --font-ko: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-ko: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -305,12 +305,149 @@ body {
   position: absolute; top: 0; bottom: 0; left: 45%; width: 10%; opacity: var(--fe, 1);
   background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0));
 }
-.fview .ft { position: absolute; margin: 0; white-space: nowrap; color: #231815; }
-.fview .fk { font-family: var(--font); letter-spacing: -0.02em; color: rgba(60, 57, 56, 0.7); }
+.fview .ft { position: absolute; margin: 0; white-space: nowrap; color: var(--fv-title, #231815); }
+.fview .fk { font-family: var(--font); letter-spacing: -0.02em; color: var(--fv-kick, rgba(60, 57, 56, 0.7)); }
 .fview .fh { font-family: var(--font); font-weight: 500; letter-spacing: -0.01em; }
-.fview .fko { font-family: var(--font-ko); color: #4a4544; letter-spacing: -0.02em; }
+.fview .fko { font-family: var(--font-ko); color: var(--fv-body, #4a4544); letter-spacing: -0.02em; }
 .fline { position: absolute; height: 1px; background: rgba(35, 24, 21, 0.14); }
 .fview .fi { font-family: var(--font); }
-.fi dt { color: rgba(82, 76, 75, 0.8); }
-.fi dd { margin: var(--fgap, 6px) 0 0; color: #524c4b; font-weight: 500; }
+.fi dt { color: var(--fv-meta-soft, rgba(82, 76, 75, 0.8)); }
+.fi dd { margin: var(--fgap, 6px) 0 0; color: var(--fv-meta, #524c4b); font-weight: 500; }
 .fphoto { position: absolute; display: block; object-fit: cover; user-select: none; }
+
+/* ===================================================================
+   Styling book reader (book.js): Figma "책 내지" spreads, 1440x900.
+   One layout for every theme; a theme only sets the --b-* colours.
+   All sizes, positions and type values are the Figma ones.
+   =================================================================== */
+.header { transition: opacity 0.3s ease; }
+.is-fullview .header, .is-reading .header { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+
+.reader {
+  position: fixed; inset: 0; z-index: 40; overflow: hidden;
+  background: var(--b-bg, #efe8d3); color: var(--b-title);
+  visibility: hidden; opacity: 0; transition: opacity 0.25s ease, visibility 0s 0.25s;
+  --s: 1; --ox: 0px; --oy: 0px; --k: 1;
+}
+.reader.on { visibility: visible; opacity: 1; transition: opacity 0.25s ease; }
+.reader.measuring { visibility: hidden; opacity: 0; transition: none; }
+.rd-book { position: absolute; inset: 0; overflow: hidden; }
+
+.sp { position: absolute; inset: 0; display: none; }
+.sp.is-cur { display: block; }
+.st { /* the 1440x900 Figma frame, scaled to fit and centred */
+  position: absolute; left: var(--ox); top: var(--oy); width: 1440px; height: 900px;
+  transform: scale(var(--s)); transform-origin: 0 0;
+}
+.st > * { position: absolute; margin: 0; }
+
+/* photos: a Figma frame (clip) + the image box inside it (crop comes from the theme data) */
+.ph { overflow: hidden; background: #fff; }
+.ph img { position: absolute; display: block; max-width: none; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.ph.fill { position: absolute; inset: 0; }
+/* full-bleed half pages: grow (--k) from the spine side so they always reach the window edge */
+.bleed { overflow: hidden; background: #fff; transform: scale(var(--k)); }
+.st .bleed-r { left: 730px; top: -1px; width: 710px; height: 912px; transform-origin: left center; }
+.st .bleed-l { left: 0; top: -1px; width: 710px; height: 901px; transform-origin: right center; }
+
+/* type */
+.st .b-logo { left: 60px; top: 124px; width: 125px; height: 21.194px; }
+.st .kick { left: 60px; top: 166px; font: 400 20px/normal var(--font); letter-spacing: -0.4px; color: var(--b-kick); white-space: nowrap; }
+.st .cv-title { left: 60px; top: 444px; font: 500 124px/110px var(--font); letter-spacing: -1.24px; color: var(--b-title); white-space: nowrap; }
+.st .cv-ko { left: 60px; top: 676px; font: 400 18px/24px var(--font-ko); letter-spacing: -0.36px; color: var(--b-body); white-space: nowrap; }
+.st .b-line { left: 60px; top: 779px; width: 610px; height: 1px; background: var(--b-line); }
+.st .b-line-full { width: 1320px; }
+.st .info { top: 808px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: normal; white-space: nowrap; }
+.info dt { font-family: var(--font); font-weight: 400; letter-spacing: -0.14px; color: var(--b-meta-soft); }
+.info dd { margin: 0; font-family: var(--font); font-weight: 500; letter-spacing: -0.14px; color: var(--b-meta); }
+.info dd.num { letter-spacing: -0.56px; }
+.st .i-1 { left: 60px; }
+.st .i-2 { left: 281px; }
+.st .bl { top: 60px; font: 500 14px/normal var(--font); letter-spacing: -0.14px; color: var(--b-meta); white-space: nowrap; }
+.st .l-atm { left: 60px; }
+.st .l-theme { right: 750px; text-align: right; }
+.st .l-kit { right: 60px; text-align: right; }
+.st .pn { top: 828px; width: 61px; font: 500 14px/normal var(--font); letter-spacing: -0.56px; color: var(--b-meta); }
+.st .pn-l { left: 60px; }
+.st .pn-r { right: 60px; text-align: right; }
+.st .pn.on-photo { color: var(--b-on-photo); }
+.st .cap { font: 400 16px/24px var(--font-ko); letter-spacing: -0.32px; color: var(--b-body); white-space: nowrap; }
+
+/* spread 2 */
+.st .s2-a { left: 146px; top: 149px; width: 438px; height: 562px; }
+.st .s2-cap { left: 146px; top: 727px; width: 438px; text-align: center; white-space: normal; }
+/* spread 3 */
+.st .s3-a { left: 60px; top: 148px; width: 315px; height: 466px; }
+.st .s3-b { left: 395px; top: 208px; width: 315px; height: 466px; }
+.st .s3-cap1 { left: 60px; top: 630px; }
+.st .s3-c { left: 830px; top: 149px; width: 490px; height: 562px; }
+.st .s3-cap2 { left: 882px; top: 727px; width: 438px; text-align: right; }
+/* spread 4 */
+.st .s4-a { left: 0; top: 149px; width: 597px; height: 619px; }
+.st .s4-b { left: 641px; top: 236px; width: 292px; height: 423px; }
+.st .s4-c { left: 953px; top: 391px; width: 427px; height: 377px; }
+.st .s4-d { left: 1119px; top: 149px; width: 261px; height: 222px; }
+.st .s4-cap { left: 641px; top: 675px; }
+/* spread 5 */
+.st .s5-b { left: 842px; top: 292px; width: 538px; height: 476px; }
+.st .s5-cap { left: 1168px; top: 252px; }
+/* spread 6 */
+.st .fin { left: 60px; top: 285px; width: 581px; display: flex; flex-direction: column; gap: 8px; }
+.fin-title { margin: 0; font: 500 72px/1.2 var(--font); letter-spacing: -0.72px; color: var(--b-title); }
+.fin-ko { margin: 0; font: 400 18px/24px var(--font-ko); letter-spacing: -0.36px; color: var(--b-body); }
+.st .s6-a { left: 838px; top: 125px; width: 495px; height: 562px; }
+.st .themes { left: 1085px; top: 828px; transform: translateX(-50%); display: flex; gap: 36px; align-items: center; }
+.themes button {
+  padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  font: 300 14px/normal var(--font); letter-spacing: -0.14px; color: var(--b-meta-soft);
+}
+.themes button.is-cur { font-weight: 500; color: var(--b-meta); cursor: default; }
+.themes button:disabled { cursor: default; }
+.themes button:not(.is-cur):not(:disabled):hover { color: var(--b-meta); }
+
+/* controls: close = the Figma button (48px, on the cover photo); arrows = Lucide chevrons in the same disc */
+.rd-close, .rd-nav {
+  position: absolute; z-index: 3; padding: 0; border: 0; cursor: pointer; border-radius: 50%;
+  display: grid; place-items: center; background: none;
+}
+.rd-close { left: calc(var(--ox) + 1354px * var(--s)); top: calc(var(--oy) + 33px * var(--s)); width: 48px; height: 48px; }
+.rd-close img { display: block; width: 48px; height: 48px; }
+.rd-nav {
+  top: 50%; width: 48px; height: 48px; margin-top: -24px; color: #2a2a2a;
+  background: radial-gradient(circle 34.8px at 24px 13.2px, rgba(255, 255, 255, 0.6), rgba(225, 225, 225, 0.6));
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.rd-prev { left: 16px; }
+.rd-next { right: 16px; }
+.rd-nav[hidden] { display: none; }
+.rd-close:focus-visible, .rd-nav:focus-visible, .themes button:focus-visible { outline: 2px solid var(--b-title); outline-offset: 2px; }
+.rd-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* page turn: the moving leaf has the current half on its front and the next half on its back */
+.turn { position: absolute; inset: 0; perspective: 2400px; z-index: 2; }
+.half { position: absolute; inset: 0; overflow: hidden; background: var(--b-bg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.half-l { clip-path: inset(0 50% 0 0); }
+.half-r { clip-path: inset(0 0 0 50%); }
+.leaf { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%; transition: transform 0.8s cubic-bezier(0.6, 0.05, 0.25, 1); }
+.leaf .face-b { transform: rotateY(180deg); }
+.turn.go .leaf-r { transform: rotateY(-180deg); }
+.turn.go .leaf-l { transform: rotateY(180deg); }
+
+/* phones: one page per screen, native swipe */
+@media (max-width: 768px) {
+  .rd-book { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .rd-book::-webkit-scrollbar { display: none; }
+  .pg { position: relative; flex: none; width: 100vw; height: 100%; overflow: hidden; scroll-snap-align: start; }
+  .pg-r .st { left: calc(var(--ox) - 720px * var(--s)); }
+  .rd-nav { display: none; }
+  .rd-close { left: auto; right: 12px; top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader, .reader.on, .leaf { transition: none; }
+}
+.reader:focus { outline: none; }
+/* close: Figma position on the cover spread; on the other spreads it moves to the corner, clear of the top labels */
+.reader:not(.at-cover) .rd-close { left: auto; right: calc(var(--ox) + 8px); top: calc(var(--oy) + 4px); }
+@media (max-width: 768px) {
+  .reader .rd-close, .reader:not(.at-cover) .rd-close { left: auto; right: 12px; top: 12px; }
+}

@@ -222,31 +222,35 @@
   const headerEl = document.querySelector('.header');
   const FV_MS = 900;
   const NOISE = 0.05;
-  const useFv = () => current === 0 && !phone.matches;
+  const SB = window.StylingBook;
+  const hasPages = () => SB.has(current);           // themes whose inner pages exist
+  const useFv = () => hasPages() && !phone.matches; // desktop: the spread grows into the reader
   let fvm = null;
 
   function measureFv() {
     const R = (sel) => viewer.querySelector(sel).getBoundingClientRect();
     const S = (sel) => parseFloat(getComputedStyle(viewer.querySelector(sel)).fontSize);
     const u = g.W / 426, vw = innerWidth, vh = innerHeight;
-    const fx = vw / 1440, fy = vh / 900, fu = Math.min(fx, fy);
-    const t = (sel, lh0, l1, t1, fs1, lh1) => {
-      const r = R(sel);
-      return { a: { l: r.left, t: r.top, fs: S(sel), lh: lh0 }, b: { l: l1, t: t1, fs: fs1, lh: lh1 } };
+    // targets = the reader's cover spread, measured where it will appear (book.js lays it out hidden)
+    const s = SB.scale(), B = SB.rect;
+    const t = (sel, lh0, tsel, fs1, lh1) => {
+      const r = R(sel), b = B(tsel);
+      return { a: { l: r.left, t: r.top, fs: S(sel), lh: lh0 }, b: { l: b.left, t: b.top, fs: fs1 * s, lh: lh1 } };
     };
-    const li = R('.linfo');
+    const li = R('.linfo'), bl = B('.t-line');
     const c1 = R('.linfo > div:nth-child(1)'), c2 = R('.linfo > div:nth-child(2)');
+    const b1 = B('.t-i1'), b2 = B('.t-i2');
     const dt = S('.linfo dt'), dd = S('.linfo dd');
-    const ph = R('.rphoto');
+    const ph = R('.rphoto'), bp = B('.t-photo');
     return {
       c: { l: g.cx - g.W / 2, t: g.top, w: 2 * g.W, h: g.H },
-      kick: t('.lkicker', 1.4, 60 * fx, 124 * fy, 20 * fu, 1.2),
-      title: t('.ltitle', 0.94, 60 * fx, 444 * fy, 124 * fu, 110 / 124),
-      ko: t('.lko', 1.4, 60 * fx, 676 * fy, 18 * fu, 24 / 18),
-      line: { a: { l: li.left, t: li.top, w: li.width }, b: { l: 60 * fx, t: 780 * fy, w: 610 * fx } },
-      i1: { a: { l: c1.left, t: c1.top, dt, dd, gap: 3 * u }, b: { l: 60 * fx, t: 808 * fy, dt: 14 * fu, dd: 14 * fu, gap: 6 * fu } },
-      i2: { a: { l: c2.left, t: c2.top, dt, dd, gap: 3 * u }, b: { l: 301 * fx, t: 808 * fy, dt: 14 * fu, dd: 14 * fu, gap: 6 * fu } },
-      photo: { a: { l: ph.left, t: ph.top, r: ph.right, b: ph.bottom }, b: { l: (vw * 730) / 1440, t: 84, r: vw, b: vh } },
+      kick: t('.lkicker', 1.4, '.t-kick', 20, 1.2),
+      title: t('.ltitle', 0.94, '.t-title', 124, 110 / 124),
+      ko: t('.lko', 1.4, '.t-ko', 18, 24 / 18),
+      line: { a: { l: li.left, t: li.top, w: li.width }, b: { l: bl.left, t: bl.top, w: bl.width } },
+      i1: { a: { l: c1.left, t: c1.top, dt, dd, gap: 3 * u }, b: { l: b1.left, t: b1.top, dt: 14 * s, dd: 14 * s, gap: 6 * s } },
+      i2: { a: { l: c2.left, t: c2.top, dt, dd, gap: 3 * u }, b: { l: b2.left, t: b2.top, dt: 14 * s, dd: 14 * s, gap: 6 * s } },
+      photo: { a: { l: ph.left, t: ph.top, r: ph.right, b: ph.bottom }, b: { l: Math.max(0, bp.left), t: Math.max(0, bp.top), r: Math.min(vw, bp.right), b: Math.min(vh, bp.bottom) } },
     };
   }
 
@@ -271,9 +275,8 @@
     const k = reduce.matches ? 1 : clamp(f * 10); // quick hand-over from the real spread
     fview.style.opacity = String(k);
     vposes.forEach((el) => { el.style.opacity = String(1 - k); });
-    headerEl.style.zIndex = '30'; // the site header stays on top of the growing page
-    const ch = (a, b) => Math.round(lerp(a, b, ef));
-    fview.style.background = 'rgb(' + ch(234, 239) + ', ' + ch(227, 232) + ', ' + ch(207, 211) + ')';
+    const c0 = rgb(THEMES[current].paper), c1 = rgb(SB.themes[current].colors.bg);
+    fview.style.background = 'rgb(' + c0.map((v, n) => Math.round(lerp(v, c1[n], ef))).join(', ') + ')';
     fview.style.setProperty('--fe', (1 - ef).toFixed(4));
 
     const text = (sel, it) => {
@@ -324,7 +327,7 @@
 
   function fill(i) {
     const t = THEMES[i];
-    $('.cimg').src = `assets/book-${i + 1}.png?v=22`;
+    $('.cimg').src = `assets/book-${i + 1}.png?v=23`;
     $('.rphoto').src = `assets/photo-${i + 1}.jpg`;
     $('.lkicker').textContent = `Kitchen Styling Book · ${t.no}`;
     $('.ltitle').innerHTML = t.lines.join('<br>');
@@ -332,7 +335,20 @@
     $('.lno').textContent = t.no;
     $('.lset').textContent = '3 Pieces Set';
     viewer.style.setProperty('--paper', t.paper);
+    if (SB.has(i)) { // the full view grows into this theme's cover spread
+      const b = SB.themes[i];
+      fview.querySelector('.fk').textContent = `Kitchen Styling Book · ${b.no}`;
+      fview.querySelector('.fh').innerHTML = b.lines.join('<br>');
+      fview.querySelector('.fko').textContent = b.ko;
+      fview.querySelector('.fphoto').src = SB.cover(i);
+      fview.style.setProperty('--fv-title', b.colors.title);
+      fview.style.setProperty('--fv-kick', b.colors.kick);
+      fview.style.setProperty('--fv-body', b.colors.body);
+      fview.style.setProperty('--fv-meta', b.colors.meta);
+      fview.style.setProperty('--fv-meta-soft', b.colors.metaSoft);
+    }
   }
+  const rgb = (hex) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16));
 
   function prepare(i) {
     current = i;
@@ -377,12 +393,29 @@
 
   function toFull() {
     if (busy || state !== 'spread') return;
+    if (hasPages() && phone.matches) { SB.prepare(current); SB.reveal(); return; } // phones: straight to the pages
     busy = true;
     setState('full');
-    if (useFv()) fvm = measureFv();
+    if (useFv()) { SB.prepare(current); fvm = measureFv(); }
     const ms = useFv() ? (reduce.matches ? 200 : FV_MS) : 800;
-    tween(0, 1, ms, (f) => render(1, f), () => { busy = false; });
+    tween(0, 1, ms, (f) => render(1, f), () => {
+      busy = false;
+      if (useFv()) SB.reveal(); // hand over to the reader (its cover spread is the same picture)
+    });
   }
+
+  // reader closed (close button / Esc): back to the library
+  SB.onClose(() => { closeBook(); });
+  // last page: jump to another theme's book
+  SB.onTheme((n) => {
+    if (n === current || !SB.has(n) || busy) return;
+    books[current].classList.remove('is-chosen');
+    current = n;
+    books[n].classList.add('is-chosen');
+    fill(n);
+    SB.prepare(n);
+    SB.reveal();
+  });
 
   function fromFull(done) {
     setState('spread');
@@ -424,6 +457,7 @@
   }
 
   window.addEventListener('keydown', (e) => {
+    if (SB.isOpen()) return; // the reader handles its own keys
     if (e.key === 'Escape') {
       if (state === 'full') { if (!busy) { busy = true; fromFull(() => { busy = false; }); } } // full view -> open book
       else closeBook();
@@ -474,7 +508,7 @@
 
   function cursorTick() {
     requestAnimationFrame(cursorTick);
-    const on = viewer.classList.contains('on') && inWindow && fine.matches && !phone.matches;
+    const on = viewer.classList.contains('on') && inWindow && fine.matches && !phone.matches && !SB.isOpen();
     if (!on) {
       if (cShown) { cursorEl.classList.remove('show'); cShown = false; cmode = null; }
       viewer.classList.remove('over-header');
@@ -549,6 +583,16 @@
 
   /* ---- dev hook: ?seek=0.5[&book=2][&full=0.5] freezes the timeline at a moment (for screenshots) ---- */
   const q = new URLSearchParams(location.search);
+  // ?read=<spread 0-5>[&book=0]: open the reader directly (for screenshots)
+  if (q.has('read')) {
+    setTimeout(() => {
+      const i = Number(q.get('book') || 0);
+      prepare(i); render(1, 0); setState(phone.matches ? 'spread' : 'full');
+      document.getElementById('reader').style.transition = 'none';
+      SB.prepare(i); SB.reveal(); SB.go(Number(q.get('read')));
+      document.querySelectorAll('#reader img').forEach((im) => { im.loading = 'eager'; });
+    }, 400);
+  }
   if (q.has('seek')) {
     setTimeout(() => {
       const i = Number(q.get('book') || 0);
