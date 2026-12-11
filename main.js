@@ -81,17 +81,22 @@
     b.addEventListener('blur', () => { if (!phone.matches) setActive(-1); });
   });
 
-  // phone: the book nearest the centre is the active one
+  // phone: the carousel's book in view (snapped to the left) names itself under the cover
+  const mName = document.querySelector('.m-name'), mSub = document.querySelector('.m-sub');
+  const mDots = [...document.querySelectorAll('.m-dots span')];
+  let mIdx = -1;
   function updateCentered() {
     if (!phone.matches || state !== 'lib') return;
-    const mid = shelf.scrollLeft + shelf.clientWidth / 2;
-    let best = 0, dist = Infinity;
-    books.forEach((b, i) => {
-      const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid);
-      if (d < dist) { dist = d; best = i; }
-    });
-    setActive(best);
+    const step = books.length > 1 ? books[1].offsetLeft - books[0].offsetLeft : 1;
+    const best = Math.min(books.length - 1, Math.max(0, Math.round(shelf.scrollLeft / step)));
+    if (best === mIdx) return;
+    mIdx = best;
+    const t = window.StylingBook.themes[best];
+    mName.textContent = t ? `${t.no} ${t.name}` : '';
+    mSub.textContent = t ? t.ko : THEMES[best].ko;
+    mDots.forEach((d, n) => d.classList.toggle('on', n === best));
   }
+  document.querySelector('.m-open').addEventListener('click', () => { if (mIdx >= 0) { openedByKeyboard = false; openBook(mIdx); } });
   shelf.addEventListener('scroll', updateCentered, { passive: true });
   phone.addEventListener('change', () => { fit(); if (state === 'lib') { setActive(-1); updateCentered(); } });
   updateCentered();
@@ -277,7 +282,7 @@
   };
 
   function fill(i) {
-    $('.cimg').src = `assets/book-${i + 1}.png?v=34`;
+    $('.cimg').src = `assets/book-${i + 1}.png?v=36`;
     viewer.style.setProperty('--paper', SB.has(i) ? SB.themes[i].colors.bg : THEMES[i].paper);
     if (SB.has(i)) { SB.prepare(i); paintScene(0); } // reader built (hidden) + its spread 1 in the book
   }
@@ -309,6 +314,7 @@
      ================================================================= */
   function openBook(i) {
     if (busy || state !== 'lib') return;
+    if (phoneRead.matches && SB.has(i)) { mOpen(i); return; } // phones held upright: cover → first page
     busy = true;
     prepare(i);
     setState('opening');
@@ -341,8 +347,68 @@
     tween(0, 1, 800, (f) => render(1, f), () => { busy = false; });
   }
 
+  /* ---- phones (upright): the cover grows to fill the screen, then swings open on its left edge ---- */
+  const phoneRead = window.matchMedia('(max-width: 768px) and (orientation: portrait)');
+  let mOpenNow = false;
+  const M_GROW = 500, M_SWING = 700;
+  const tf = (x, y, s, a) => `translate(${x}px, ${y}px) scale(${s}) rotateY(${a}deg)`;
+  function coverLeaf(i, r) {
+    const ov = document.createElement('div');
+    ov.className = 'm-cover';
+    ov.setAttribute('aria-hidden', 'true');
+    ov.innerHTML = `<div class="m-leaf" style="width:${r.width}px;height:${r.height}px"><img src="assets/book-${i + 1}.png?v=36" alt="" draggable="false"><i class="m-shade"></i></div>`;
+    document.body.appendChild(ov);
+    return [ov, ov.firstElementChild, ov.querySelector('.m-shade')];
+  }
+  function fullRect(r) { // cover scaled to fill the screen, hinged on the left edge
+    const s = Math.max(innerWidth / r.width, innerHeight / r.height);
+    return { x: 0, y: (innerHeight - r.height * s) / 2, s };
+  }
+  function mOpen(i) {
+    busy = true; current = i; mOpenNow = true;
+    SB.prepare(i);
+    setState('full');
+    if (reduce.matches) { SB.reveal(); busy = false; return; }
+    const r = books[i].querySelector('.art').getBoundingClientRect();
+    const [ov, leaf, shade] = coverLeaf(i, r), F = fullRect(r);
+    books[i].classList.add('is-chosen');
+    leaf.animate([{ transform: tf(r.left, r.top, 1, 0) }, { transform: tf(F.x, F.y, F.s, 0) }],
+      { duration: M_GROW, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }).onfinish = () => {
+      SB.reveal(); // page 1 waits under the cover
+      shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: M_SWING / 2, fill: 'forwards' });
+      leaf.animate([{ transform: tf(F.x, F.y, F.s, 0) }, { transform: tf(F.x, F.y, F.s, -180) }],
+        { duration: M_SWING, easing: 'cubic-bezier(0.6, 0.05, 0.25, 1)', fill: 'forwards' }).onfinish = () => {
+        ov.remove(); books[i].classList.remove('is-chosen'); busy = false;
+      };
+    };
+  }
+  function mClose() {
+    busy = true;
+    const i = current;
+    if (phone.matches) { shelf.scrollLeft = books[i].offsetLeft - 24; mIdx = -1; }
+    const done = () => {
+      SB.hideNow();
+      books.forEach((b) => b.classList.remove('is-chosen'));
+      mOpenNow = false; setState('lib'); busy = false;
+      updateCentered();
+    };
+    if (reduce.matches) { done(); return; }
+    books[i].classList.add('is-chosen');
+    const r = books[i].querySelector('.art').getBoundingClientRect();
+    const [ov, leaf, shade] = coverLeaf(i, r), F = fullRect(r);
+    shade.style.opacity = '1';
+    shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: M_SWING, fill: 'forwards' });
+    leaf.animate([{ transform: tf(F.x, F.y, F.s, -180) }, { transform: tf(F.x, F.y, F.s, 0) }],
+      { duration: M_SWING, easing: 'cubic-bezier(0.6, 0.05, 0.25, 1)', fill: 'forwards' }).onfinish = () => {
+      SB.hideNow(); setState('lib'); // the library is back behind the closed cover
+      leaf.animate([{ transform: tf(F.x, F.y, F.s, 0) }, { transform: tf(r.left, r.top, 1, 0) }],
+        { duration: M_GROW, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }).onfinish = () => { ov.remove(); done(); };
+    };
+  }
+
   // reader closed (close button / Esc): back to the library
   SB.onClose(() => {
+    if (mOpenNow) { if (busy) return false; mClose(); return true; }
     if (state === 'full' && useFv()) { if (busy) return false; closeBook(); return true; } // shrink back into the book
     closeBook();
     return false;
@@ -433,6 +499,7 @@
 
   window.addEventListener('resize', () => {
     fit();
+    if (mOpenNow) return; // the reader lays itself out
     if (state === 'lib') {
       if (active >= 0) wrap.style.setProperty('--lift', computeLift(active) + 'px');
       updateCentered();

@@ -86,7 +86,7 @@ body {
 /* The cover PNGs (848x1286) carry transparent margins and a page-edge strip on the right
    (x 818-839). Show only the cover itself (x 10-817, y 8-1263 = 808x1256), so no inner
    page ever shows outside the cover; book thickness is a thin shadow on the right edge. */
-.art, .front {
+.art, .front, .m-leaf {
   --crop-w: 104.95%; --crop-h: 102.39%; --crop-x: -1.238%; --crop-y: -0.637%;
 }
 .art {
@@ -95,7 +95,7 @@ body {
   box-shadow: 1px 0 0 rgba(35, 24, 21, 0.10), 2px 0 3px rgba(35, 24, 21, 0.08), 1px 4px 10px rgba(36, 40, 58, 0.06);
   transition: box-shadow 0.5s var(--ease);
 }
-.art img, .front img {
+.art img, .front img, .m-leaf img {
   position: absolute; display: block; max-width: none;
   width: var(--crop-w); height: var(--crop-h); left: var(--crop-x); top: var(--crop-y);
   user-select: none; -webkit-user-drag: none;
@@ -109,20 +109,51 @@ body {
 .books .book.is-active .art { box-shadow: 1px 0 0 rgba(35, 24, 21, 0.10), 2px 0 3px rgba(35, 24, 21, 0.08), 0 14px 32px rgba(36, 40, 58, 0.16); }
 
 
-/* Phones: scroll-snap, centred book auto-enlarges */
+/* phone-only blocks */
+.m-lib, .m-dots, .m-open, .rd-head, .rd-pno { display: none; }
+
+/* Phones: one big book per screen, horizontal carousel (scroll-snap, one book per stop).
+   --cw = cover width: window - 72 (24 left, ~36 of the next book peeking), capped so
+   cover + name + dots + button always fit the height. */
 @media (max-width: 768px) {
-  .header { height: 64px; font-size: 13px; }
-  .logo { left: 20px !important; top: 22px; width: 96px; height: auto; }
-  .meta { right: 20px; top: 15px; width: auto; gap: 24px; justify-content: flex-end; }
-  .edition { gap: 2px; }
-  .title-row { left: 20px; top: 84px; flex-direction: column; gap: 4px; }
-  .title { font-size: 44px; letter-spacing: -0.9px; }
-  .subtitle { padding-block: 0; font-size: 15px; line-height: 19px; }
-  .shelf { top: 150px; scroll-snap-type: x mandatory; cursor: auto; }
-  .books { --gap: 34px; --k: 1; padding: 80px calc(50vw - 105px) 0; }
-  .book { width: 210px; scroll-snap-align: center; cursor: pointer; }
-  .art { width: 210px; height: 326px; }
+  .stage { --cw: min(calc(100vw - 72px), calc((100dvh - 356px) * 0.6433)); --ch: calc(var(--cw) / 0.6433); }
+  .header { height: 64px; font-size: 12px; }
+  .logo { left: 24px !important; top: 24px; width: 96px; height: auto; }
+  .meta { right: 24px; top: 24px; width: auto; justify-content: flex-end; }
+  .edition { display: none; }
+  .year { flex-direction: row; gap: 4px; line-height: 16px; }
+  .title-row { left: 24px; right: 24px; top: 76px; flex-direction: column; gap: 8px; }
+  .title { font-size: 40px; line-height: 40px; letter-spacing: -0.8px; }
+  .subtitle { padding-block: 0; font-size: 14px; line-height: 20px; }
+  .subtitle br { display: none; }
+  .shelf {
+    top: 168px; bottom: auto; height: calc(var(--ch) + 16px);
+    scroll-snap-type: x mandatory; scroll-padding-left: 24px; overscroll-behavior-x: contain; cursor: auto;
+  }
+  .books { --k: 1; gap: 12px; padding: 0 calc(100vw - 24px - var(--cw)) 0 24px; }
+  .book { width: var(--cw); gap: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .label { display: none; }
+  .art { width: var(--cw); height: var(--ch); }
+  .books.has-active .book { opacity: 1; }
+  .books .book.is-active { transform: none; }
+  .m-lib { display: block; position: absolute; left: 24px; right: 24px; top: calc(168px + var(--ch) + 16px); }
+  .m-name { font: 500 20px/24px var(--font); letter-spacing: -0.4px; color: var(--ink); white-space: nowrap; }
+  .m-sub { margin-top: 4px; font: 400 14px/20px var(--font-ko); letter-spacing: -0.28px; color: #8a8580; }
+  .m-dots { display: flex; gap: 4px; position: absolute; left: 24px; top: calc(168px + var(--ch) + 80px); }
+  .m-dots span { width: 4px; height: 4px; border-radius: 2px; background: rgba(35, 24, 21, 0.24); transition: width 0.3s var(--ease), background-color 0.3s ease; }
+  .m-dots span.on { width: 20px; background: var(--ink); }
+  .m-open {
+    display: block; position: absolute; left: 24px; right: 24px; bottom: 32px; height: 48px;
+    border: 0; border-radius: 24px; background: #231815; color: #fff; cursor: pointer;
+    font: 500 16px/48px var(--font-ko); letter-spacing: -0.32px; -webkit-tap-highlight-color: transparent;
+  }
+  .m-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 }
+
+/* phone open: the cover grows to fill the screen, then swings open on its left edge (main.js) */
+.m-cover { position: fixed; inset: 0; z-index: 50; pointer-events: none; perspective: 1600px; perspective-origin: 0 50%; }
+.m-leaf { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.m-shade { position: absolute; inset: 0; background: linear-gradient(to right, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0) 80%); opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .book, .art { transition: none; }
@@ -306,7 +337,7 @@ body {
 .ph.fill { position: absolute; inset: 0; }
 /* photo compositions sit centred in their page (book.js sets --cx); labels stay on the margins */
 .grp .ph:not(.edge-l):not(.fill), .grp .cap, .grp .themes { translate: var(--cx, 0px) 0; }
-.bleed { position: absolute; width: 710px; overflow: hidden; background: #fff; transform-origin: 0 0; }
+.bleed { position: absolute; width: 710px; overflow: hidden; background: var(--b-bg); transform-origin: 0 0; }
 
 /* type + boxes: left page (Figma x) */
 .grp .b-logo { left: 60px; top: 124px; width: 125px; height: 21.194px; }
@@ -436,14 +467,52 @@ body {
 }
 
 /* phones: one page per screen, native swipe; no binding effects */
-@media (max-width: 768px) {
-  .rd-book { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; perspective: none; }
-  .rd-book::-webkit-scrollbar { display: none; }
-  .page.pg { position: relative; flex: none; left: auto; width: 100vw; height: 100%; scroll-snap-align: start; }
+/* phones held upright: one page per screen, pushed sideways (book.js); turned sideways = the spread */
+@media (max-width: 768px) and (orientation: portrait) {
+  .reader { touch-action: none; }   /* no browser pan/zoom: swipes are ours, taps stay taps */
+  .rd-book { perspective: none; overflow: hidden; }
   .rd-fx, .rd-nav, .leaf { display: none; }
-  .rd-close { top: 12px; right: 12px; }
-  .rd-count { bottom: 12px; }
+  .rd-close { top: 16px; right: 16px; }
+  .rd-head {
+    display: block; position: absolute; z-index: 6; left: 24px; right: 64px; top: 16px; margin: 0;
+    font: 500 12px/36px var(--font); letter-spacing: -0.12px; color: var(--b-meta);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rd-pno { display: block; position: absolute; z-index: 6; right: 24px; bottom: 32px; margin: 0; font: 500 12px/32px var(--font); letter-spacing: -0.48px; color: var(--b-meta); }
+  .rd-count { bottom: 32px; width: 80px; height: 32px; padding: 0; justify-content: center; border-radius: 16px; }
+
+  .mpg { position: absolute; inset: 0; overflow: hidden; background: var(--b-bg); }
+  .rd-book.pushing .mpg { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .mpg::before { content: ""; position: absolute; top: 0; bottom: 0; z-index: 3; width: 24px; pointer-events: none; }
+  .mpg.is-l::before { right: 0; background: linear-gradient(to left, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0)); }  /* spine on the right */
+  .mpg.is-r::before { left: 0; background: linear-gradient(to right, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0)); }  /* spine on the left */
+  .mpg::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 4; width: 48px; pointer-events: none; opacity: 0; }
+  .mpg.out-l::after { right: 0; background: linear-gradient(to left, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0)); animation: mShade 0.3s ease-out; }
+  .mpg.out-r::after { left: 0; background: linear-gradient(to right, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0)); animation: mShade 0.3s ease-out; }
+
+  .mpg-in { position: absolute; left: 0; right: 0; top: 76px; bottom: 88px; display: flex; flex-direction: column; gap: 12px; }
+  .m-ph { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .m-ph img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+  .m-stack { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 0 24px; }
+  .m-cap { flex: none; margin: 0; padding: 0 24px; font: 400 14px/20px var(--font-ko); letter-spacing: -0.28px; color: var(--b-body); }
+  .m-text { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 24px; }
+  .m-text .b-logo { display: block; width: 100px; height: auto; }
+  .m-kick { margin-top: 12px; font: 400 16px/20px var(--font); letter-spacing: -0.32px; color: var(--b-kick); }
+  .m-fill { flex: 1; min-height: 24px; }
+  .m-title { margin: 0; font: 500 64px/60px var(--font); letter-spacing: -1.28px; color: var(--b-title); }
+  .m-fin { margin: 0; font: 500 36px/40px var(--font); letter-spacing: -0.72px; color: var(--b-title); }
+  .m-ko { margin-top: 12px; font: 400 14px/20px var(--font-ko); letter-spacing: -0.28px; color: var(--b-body); }
+  .m-line { flex: none; display: block; height: 1px; margin-top: 24px; background: var(--b-line); }
+  .m-info { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; margin-top: 16px; font: 400 12px/16px var(--font); }
+  .m-info dt { color: var(--b-meta-soft); }
+  .m-info dd { margin: 4px 0 0; font-weight: 500; color: var(--b-meta); }
+  .m-themes { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 0 24px; }
 }
+/* phone turned sideways (short, touch): the right page's running head steps left of the close button */
+@media (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+  .page-in > .l-kit { right: calc(var(--pp, 40px) + 48px); }
+}
+@keyframes mShade { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .reader, .reader.on, .leaf { transition: none; }
   .leaf.go .face::after { animation: none; }

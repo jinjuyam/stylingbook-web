@@ -18,14 +18,14 @@
   Phones (<=768px): one page per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=34';
+  const V = 'v=36';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
   const GUTTER = 32;           // min clearance from the spine, both pages (px)
   const FLIP_MS = 800;         // keep in step with .leaf transition in style.css
 
   const THEMES = [
     {
-      key: 'wood', no: 'No.1', lines: ['Warm', 'Wood'], name: 'Warm Wood', paper: '#eae3cf',
+      key: 'wood', no: 'No.1', mpos: {"1":"48% 60%","3":"52% 42%","7":"43% 50%","11":"50% 44%"}, lines: ['Warm', 'Wood'], name: 'Warm Wood', paper: '#eae3cf',
       ko: '따뜻한 우드 주방', fin: '일상의 주방에 자연스럽게 스며드는 온기',
       spine: 0.12, highlight: 0.04,
       colors: { bg: '#efe8d3', title: '#231815', body: '#4a4544', kick: '#3c3938cc', meta: '#524c4b', metaSoft: '#524c4bcc', line: 'rgba(0,0,0,0.1)', onPhoto: '#ffffff' },
@@ -40,9 +40,9 @@
         [{ x: -77, y: 0, w: 572, h: 572 }],
       ],
     },
-    {"key":"green","no":"No.2","lines":["Sage","Green"],"name":"Sage Green","paper":"#ccd3b9","ko":"싱그러운 세이지 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#ccd3b9","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["싱그러운 색감으로 채우는 일상의 여유","자연의 색을 담은 따뜻한 한 끼","싱그러운 색감으로 완성하는 식탁",["편안한 색감,","한결 여유로운 주방"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":0,"y":0,"w":746,"h":1114}],[{"x":-15,"y":-78,"w":453,"h":680},{"x":-432,"y":-17,"w":1416,"h":944}],[{"x":-31,"y":0,"w":472,"h":472},{"x":1,"y":-2,"w":314,"h":471},{"x":-230,"y":-131,"w":1039,"h":693}],[{"x":-115,"y":-11,"w":962,"h":642},{"x":-3,"y":-19,"w":295,"h":442},{"x":-5,"y":-30,"w":438,"h":438},{"x":-24,"y":-11,"w":294,"h":441}],[{"x":0,"y":-23,"w":710,"h":1065},{"x":-6,"y":-95,"w":585,"h":585}],[{"x":-77,"y":0,"w":572,"h":572}]]},
-    {"key":"white","no":"No.3","lines":["Clean","White"],"name":"Clean White","paper":"#f2f2f2","ko":"단정한 화이트 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#f2f2f2","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["깨끗한 색감 위에 더해지는 맛있는 일상.","깨끗한 색감에 온기를 더한 한 끼","세 가지 아이템으로 완성한 정돈된 주방",["자주 쓰는 건 손 닿는 곳에,","꺼내 두어도 예쁘게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-54,"y":-111,"w":819,"h":1023}],[{"x":-16,"y":-71,"w":470,"h":705},{"x":-35,"y":-206,"w":745,"h":1118}],[{"x":-19,"y":-32,"w":354,"h":531},{"x":-42,"y":0,"w":520,"h":780},{"x":0,"y":-136,"w":490,"h":735}],[{"x":-41,"y":-48,"w":756,"h":756},{"x":-15,"y":-109,"w":373,"h":560},{"x":-369,"y":-112,"w":885,"h":590},{"x":-70,"y":-31,"w":401,"h":267}],[{"x":0,"y":-82,"w":710,"h":1065},{"x":-60,"y":-115,"w":658,"h":658}],[{"x":-77,"y":0,"w":572,"h":572}]]},
-    {"key":"charcoal","no":"No.4","lines":["Quiet","Charcoal"],"name":"Quiet Charcoal","paper":"#545454","ko":"차분한 차콜 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.32,"highlight":0.06,"dark":true,"colors":{"bg":"#545454","title":"#ffffff","body":"#ffffff","kick":"#ffffffcc","meta":"#ffffff","metaSoft":"#ffffffcc","line":"rgba(255,255,255,0.1)","onPhoto":"#ffffff"},"captions":["뚜껑을 여는 순간, 주방에 온기가 번져요.","차분한 공간에서 즐기는 요리의 순간","깊이 있는 색감으로 완성하는 식탁",["쓰임새는 편안하게,","공간은 한층 더 세련되게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-9,"y":1,"w":728,"h":910}],[{"x":-13,"y":-74,"w":464,"h":696},{"x":-364,"y":-112,"w":1536,"h":1024}],[{"x":0,"y":-89,"w":370,"h":555},{"x":1,"y":-2,"w":314,"h":471},{"x":-246,"y":-84,"w":982,"h":654}],[{"x":-256,"y":-11,"w":962,"h":642},{"x":-12,"y":-26,"w":317,"h":476},{"x":-117,"y":-64,"w":662,"h":441},{"x":-8,"y":-141,"w":269,"h":403}],[{"x":0,"y":-113,"w":710,"h":1065},{"x":-40,"y":-81,"w":602,"h":602}],[{"x":-48,"y":-6,"w":574,"h":574}]]},
+    {"key":"green","mpos":{"1":"48% 41%","3":"56% 50%","7":"43% 50%","11":"50% 44%"},"no":"No.2","lines":["Sage","Green"],"name":"Sage Green","paper":"#ccd3b9","ko":"싱그러운 세이지 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#ccd3b9","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["싱그러운 색감으로 채우는 일상의 여유","자연의 색을 담은 따뜻한 한 끼","싱그러운 색감으로 완성하는 식탁",["편안한 색감,","한결 여유로운 주방"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":0,"y":0,"w":746,"h":1114}],[{"x":-15,"y":-78,"w":453,"h":680},{"x":-432,"y":-17,"w":1416,"h":944}],[{"x":-31,"y":0,"w":472,"h":472},{"x":1,"y":-2,"w":314,"h":471},{"x":-230,"y":-131,"w":1039,"h":693}],[{"x":-115,"y":-11,"w":962,"h":642},{"x":-3,"y":-19,"w":295,"h":442},{"x":-5,"y":-30,"w":438,"h":438},{"x":-24,"y":-11,"w":294,"h":441}],[{"x":0,"y":-23,"w":710,"h":1065},{"x":-6,"y":-95,"w":585,"h":585}],[{"x":-77,"y":0,"w":572,"h":572}]]},
+    {"key":"white","mpos":{"1":"50% 55%","3":"52% 59%","7":"45% 47%","11":"50% 50%"},"no":"No.3","lines":["Clean","White"],"name":"Clean White","paper":"#f2f2f2","ko":"단정한 화이트 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#f2f2f2","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["깨끗한 색감 위에 더해지는 맛있는 일상.","깨끗한 색감에 온기를 더한 한 끼","세 가지 아이템으로 완성한 정돈된 주방",["자주 쓰는 건 손 닿는 곳에,","꺼내 두어도 예쁘게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-54,"y":-111,"w":819,"h":1023}],[{"x":-16,"y":-71,"w":470,"h":705},{"x":-35,"y":-206,"w":745,"h":1118}],[{"x":-19,"y":-32,"w":354,"h":531},{"x":-42,"y":0,"w":520,"h":780},{"x":0,"y":-136,"w":490,"h":735}],[{"x":-41,"y":-48,"w":756,"h":756},{"x":-15,"y":-109,"w":373,"h":560},{"x":-369,"y":-112,"w":885,"h":590},{"x":-70,"y":-31,"w":401,"h":267}],[{"x":0,"y":-82,"w":710,"h":1065},{"x":-60,"y":-115,"w":658,"h":658}],[{"x":-77,"y":0,"w":572,"h":572}]]},
+    {"key":"charcoal","mpos":{"1":"50% 50%","3":"47% 55%","7":"58% 50%","11":"50% 53%"},"no":"No.4","lines":["Quiet","Charcoal"],"name":"Quiet Charcoal","paper":"#545454","ko":"차분한 차콜 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.32,"highlight":0.06,"dark":true,"colors":{"bg":"#545454","title":"#ffffff","body":"#ffffff","kick":"#ffffffcc","meta":"#ffffff","metaSoft":"#ffffffcc","line":"rgba(255,255,255,0.1)","onPhoto":"#ffffff"},"captions":["뚜껑을 여는 순간, 주방에 온기가 번져요.","차분한 공간에서 즐기는 요리의 순간","깊이 있는 색감으로 완성하는 식탁",["쓰임새는 편안하게,","공간은 한층 더 세련되게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-9,"y":1,"w":728,"h":910}],[{"x":-13,"y":-74,"w":464,"h":696},{"x":-364,"y":-112,"w":1536,"h":1024}],[{"x":0,"y":-89,"w":370,"h":555},{"x":1,"y":-2,"w":314,"h":471},{"x":-246,"y":-84,"w":982,"h":654}],[{"x":-256,"y":-11,"w":962,"h":642},{"x":-12,"y":-26,"w":317,"h":476},{"x":-117,"y":-64,"w":662,"h":441},{"x":-8,"y":-141,"w":269,"h":403}],[{"x":0,"y":-113,"w":710,"h":1065},{"x":-40,"y":-81,"w":602,"h":602}],[{"x":-48,"y":-6,"w":574,"h":574}]]},
   ];
 
   // names for the theme list on the last page (all four, even before their pages exist)
@@ -113,13 +113,59 @@
   const split = (h) => ({ grp: h.replace(LBL, ''), lbl: (h.match(LBL) || []).join('') });
   const LBL_H = 16, LBL_GAP = 24; // label line height; min space between labels and the photos
 
+  /* ---------------- phones (portrait): one page at a time, re-flowed ----------------
+     Page n = spread n >> 1, left (even) / right (odd). Photos stack vertically (24px side
+     margins, 12px gaps); full-page photos run edge to edge with a per-photo object-position
+     (theme data: mpos) so the product stays in frame. Content lives between the top bar
+     (top 76px) and the bottom bar (bottom 88px), see .mpg-in in style.css. */
+  // Figma box of every photo (for its default object-position = centre of the designer's crop)
+  const BOX = { 1: [710, 912], 2: [438, 562], 3: [710, 912], 4: [315, 466], 5: [315, 466], 6: [490, 562], 7: [597, 619],
+    8: [292, 423], 9: [427, 377], 10: [261, 222], 11: [710, 901], 12: [538, 476], 13: [495, 562] };
+  const PHOTO_AT = { 1: [0, 0], 2: [1, 0], 3: [1, 1], 4: [2, 0], 5: [2, 1], 6: [2, 2], 7: [3, 0], 8: [3, 1], 9: [3, 2], 10: [3, 3], 11: [4, 0], 12: [4, 1], 13: [5, 0] };
+  function mpos(t, n) {
+    if (t.mpos && t.mpos[n]) return t.mpos[n];
+    const [s, k] = PHOTO_AT[n], c = t.photos[s][k], [bw, bh] = BOX[n];
+    const p = (v) => Math.round(Math.min(1, Math.max(0, v)) * 100);
+    return `${p((-c.x + bw / 2) / c.w)}% ${p((-c.y + bh / 2) / c.h)}%`;
+  }
+  function mphoto(t, n, full) {
+    const src = measuring ? '' : `src="${img(t.key, n)}"`;
+    return `<div class="m-ph${full ? ' full' : ''}"><img ${src} alt="" draggable="false" ${n === 1 ? '' : 'loading="lazy" '}decoding="async" style="object-position:${mpos(t, n)}"></div>`;
+  }
+  const mcap = (a) => `<p class="m-cap">${lines(a)}</p>`;
+  function phonePage(t, n) {
+    const C = t.captions;
+    const stack = (ns, cap) => `<div class="m-stack">${ns.map((k) => mphoto(t, k)).join('')}</div>${cap === undefined ? '' : mcap(cap)}`;
+    switch (n) {
+      case 0: return `<div class="m-text">${logo(t)}<p class="m-kick">Kitchen Styling Book · ${esc(t.no)}</p><span class="m-fill"></span>
+        <h2 class="m-title">${t.lines.map(esc).join('<br>')}</h2><p class="m-ko">${esc(t.ko)}</p><span class="m-line"></span>
+        <dl class="m-info"><div><dt>Page</dt><dd>01</dd></div><div><dt>On the table</dt><dd>Casserole · Saucepan · Fry Pan</dd></div></dl></div>`;
+      case 1: return mphoto(t, 1, true);
+      case 2: return stack([2], C[0]);
+      case 3: return mphoto(t, 3, true);
+      case 4: return stack([4, 5], C[1]);
+      case 5: return stack([6], C[2]);
+      case 6: return mphoto(t, 7, true);
+      case 7: return stack([8, 9, 10], C[3]);
+      case 8: return mphoto(t, 11, true);
+      case 9: return stack([12], C[4]);
+      case 10: return `<div class="m-text">${logo(t)}<p class="m-kick">Kitchen Styling Book · Fin</p><span class="m-fill"></span>
+        <h2 class="m-fin">Everyday objects,<br>timeless style</h2><p class="m-ko">${esc(t.fin)}</p><span class="m-line"></span>
+        <dl class="m-info"><div><dt>Page</dt><dd>${esc(t.name)} (${esc(t.no)})</dd></div><div><dt>Credits</dt><dd>Art Direction &amp; Styling</dd></div></dl></div>`;
+      default: return `${stack([13])}<nav class="themes m-themes" aria-label="Themes">${THEMES_ALL.map((x, k) =>
+        `<button type="button" class="${x.key === t.key ? 'is-cur' : ''}" data-theme="${k}"${x.key === t.key ? ' aria-current="true"' : ''}${THEMES[k] ? '' : ' disabled'}>${String(k + 1).padStart(2, '0')} ${esc(x.name)}</button>`).join('')}</nav>`;
+    }
+  }
+  const mpgHTML = (n) => `<div class="mpg-in">${phonePage(THEMES[theme], n)}</div>`;
+
   /* ---------------- reader DOM ---------------- */
   const reader = document.getElementById('reader');
   const book = reader.querySelector('.rd-book');
   const btnPrev = reader.querySelector('.rd-prev');
   const btnNext = reader.querySelector('.rd-next');
   const btnClose = reader.querySelector('.rd-close');
-  const phone = window.matchMedia('(max-width: 768px)');
+  const phone = window.matchMedia('(max-width: 768px) and (orientation: portrait)');
+  const coarse = window.matchMedia('(pointer: coarse)');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let theme = -1, idx = 0, open = false, isFlipping = false;
@@ -185,16 +231,18 @@
     const g = phone.matches ? pad : GUTTER;
     const e = ext[i] || { lMax: 660, rMin: 60, cl: [360, 360], cr: [360, 360], tMin: 124, bMax: 848, top: false, bot: false };
     // the group fits between the running heads and the page numbers (or the page margins)
-    const padY = phone.matches ? 24 : 60;
+    const padY = phone.matches || (coarse.matches && vh <= 540) ? 24 : 60; // phones (also sideways): 24
     const top0 = padY + (e.top ? LBL_H + LBL_GAP : 0), bot0 = padY + (e.bot ? LBL_H + LBL_GAP : 0);
     const availH = vh - top0 - bot0, ch = e.bMax - e.tMin;
     const sp = Math.min(
       P / 720, vh / 900,
       (P - g - pad) / (e.lMax - 60),        // left page: outer pad … spine gutter
       (P - pad - g) / (660 - e.rMin),       // right page: spine gutter … outer pad
-      availH / ch,                          // never into the labels / page numbers
+      e.top || e.bot ? availH / ch : vh / 900, // never into the labels / page numbers (cover + last page: the Figma frame)
     );
-    const py = top0 + (availH - ch * sp) / 2 - e.tMin * sp; // centred in that space
+    const py = e.top || e.bot
+      ? top0 + (availH - ch * sp) / 2 - e.tMin * sp // centred between the running heads and the page numbers
+      : (vh - 900 * sp) / 2;                        // cover + last page: Figma positions, frame centred
     return {
       P, vh, pad, padY, sp, py,
       lx: pad - 60 * sp,                    // Figma x 60 → pad (both pages; right-hand items use right: 60)
@@ -219,7 +267,7 @@
     const bl = left ? s.bleedL : s.bleedR;
     let bst = '';
     if (bl) { // fill the page edge to edge: Figma frame (710 x 912/901), scaled to cover, hinged at the spine
-      const fh = left ? 901 : 912;
+      const c = bl[1], fh = Math.min(left ? 901 : 912, c.y + c.h); // the photo may end before the box
       const k = Math.max(G.P / 710, G.vh / fh);
       const x = left ? G.P - 710 * k : 0;
       bst = `left:${x}px;top:${(G.vh - fh * k) / 2}px;height:${fh}px;transform:scale(${k})`;
@@ -269,7 +317,7 @@
     if (isFlipping || !open) return;
     const to = idx + dir;
     if (to < 0 || to >= count()) return;
-    if (phone.matches) { show(to); return; }
+    if (phone.matches) { if (reduce.matches) show(to); else pushPhone(to, dir); return; }
     if (reduce.matches) { idx = to; renderStaticSpread(to); sync(); return; }
     isFlipping = true;
     const cur = idx, next = dir > 0;
@@ -306,10 +354,33 @@
   }
 
   /* ---------------- phones: one page per screen ---------------- */
+  let mcur = null;
   function mountPhone() {
-    let h = '';
-    for (let i = 0; i < SPREAD_COUNT; i++) h += `<section class="page pg">${pageHTML(i, 'l')}</section><section class="page pg">${pageHTML(i, 'r')}</section>`;
-    book.innerHTML = h;
+    book.innerHTML = '<section class="mpg"></section>';
+    mcur = book.firstElementChild;
+  }
+  function paintPhone(n) {
+    mcur.className = `mpg ${n % 2 ? 'is-r' : 'is-l'}`;
+    mcur.innerHTML = mpgHTML(n);
+  }
+  // push transition: the new page slides in, the old one slides out with a shadow passing its edge (300ms)
+  const PUSH_MS = 300;
+  let pushTimer = 0;
+  function pushPhone(to, dir) {
+    isFlipping = true;
+    const out = mcur, inn = document.createElement('section');
+    inn.className = `mpg ${to % 2 ? 'is-r' : 'is-l'}`;
+    inn.innerHTML = mpgHTML(to);
+    inn.style.transform = `translateX(${dir * 100}%)`;
+    book.appendChild(inn);
+    out.classList.add(dir > 0 ? 'out-l' : 'out-r');
+    void inn.offsetWidth;
+    book.classList.add('pushing');
+    inn.style.transform = 'translateX(0)';
+    out.style.transform = `translateX(${-dir * 100}%)`;
+    mcur = inn;
+    idx = to; sync();
+    pushTimer = setTimeout(() => { out.remove(); book.classList.remove('pushing'); isFlipping = false; }, PUSH_MS + 20);
   }
 
   /* ---------------- build / layout ---------------- */
@@ -317,6 +388,7 @@
     theme = i;
     const t = THEMES[i];
     themeVars(t);
+    reader.querySelector('.rd-head').textContent = `Kitchen Styling Book · ${t.name}`;
     measure(t);
     if (phone.matches) mountPhone(); else { mountDesktop(); renderStaticSpread(idx); }
   }
@@ -325,8 +397,8 @@
   function show(n, instant) {
     idx = n;
     if (phone.matches) {
-      const el = book.children[n];
-      if (el) book.scrollTo({ left: el.offsetLeft, behavior: instant || reduce.matches ? 'auto' : 'smooth' });
+      if (isFlipping) { clearTimeout(pushTimer); book.querySelectorAll('.mpg').forEach((el) => { if (el !== mcur) el.remove(); }); mcur.style.transform = ''; book.classList.remove('pushing'); isFlipping = false; }
+      paintPhone(n);
     } else {
       if (isFlipping) commitFlip();
       renderStaticSpread(n);
@@ -337,6 +409,7 @@
   function sync() {
     btnPrev.hidden = idx <= 0;
     btnNext.hidden = idx >= count() - 1;
+    reader.querySelector('.rd-pno').textContent = String(idx + 1).padStart(2, '0');
     reader.querySelector('.rd-count').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(count()).padStart(2, '0')}`;
     const atCover = phone.matches ? idx <= 1 : idx === 0;
     reader.classList.toggle('at-cover', atCover);
@@ -355,7 +428,7 @@
 
   function relayout() {
     if (theme < 0 || VH) return;
-    if (phone.matches) { const keep = idx; mountPhone(); show(Math.min(keep, count() - 1), true); return; }
+    if (phone.matches || !baseL || !baseL.isConnected) return; // phones: CSS flow layout; mid-rotation: the change handler rebuilds
     if (isFlipping) commitFlip(); else renderStaticSpread(idx);
   }
 
@@ -389,25 +462,26 @@
 
   // touch / pen swipe on tablets (phones use native scroll-snap)
   let sx = null, sy = 0;
-  reader.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !phone.matches) { sx = e.clientX; sy = e.clientY; } });
+  reader.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY; } });
+  reader.addEventListener('pointercancel', () => { sx = null; });
+  // touch: a tap on a reader button acts on release (a click can be swallowed right after a swipe)
+  let tapAt = 0;
   reader.addEventListener('pointerup', (e) => {
     if (sx === null) return;
     const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) flip(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { flip(dx < 0 ? 1 : -1); return; }
+    const btn = Math.abs(dx) < 8 && Math.abs(dy) < 8 && e.target.closest('button');
+    if (btn && !btn.disabled) { tapAt = performance.now(); btn.click(); }
   });
-
-  // phones: keep idx in step with the swipe position
-  book.addEventListener('scroll', () => {
-    if (!phone.matches || !open) return;
-    const n = Math.round(book.scrollLeft / book.clientWidth);
-    if (n !== idx) { idx = n; sync(); }
-  }, { passive: true });
+  reader.addEventListener('click', (e) => { // drop the browser's own click that may follow
+    if (e.isTrusted && performance.now() - tapAt < 600) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
 
   window.addEventListener('resize', relayout);
   phone.addEventListener('change', () => {
     if (theme < 0) return;
     const keep = phone.matches ? idx * 2 : idx >> 1;
-    if (isFlipping) commitFlip();
+    if (isFlipping) { if (phone.matches) commitFlip(); else { clearTimeout(pushTimer); isFlipping = false; } }
     build(theme); show(Math.min(keep, count() - 1), true);
   });
   if (document.fonts) document.fonts.ready.then(() => { if (theme >= 0) { measure(THEMES[theme]); relayout(); } });
