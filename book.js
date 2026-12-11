@@ -18,7 +18,7 @@
   Phones (<=768px): one page per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=31';
+  const V = 'v=33';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
   const GUTTER = 32;           // min clearance from the spine, both pages (px)
   const FLIP_MS = 800;         // keep in step with .leaf transition in style.css
@@ -119,9 +119,15 @@
 
   let theme = -1, idx = 0, open = false, isFlipping = false;
   let onClose = null, onTheme = null;
+  let VW = 0, VH = 0;  // virtual window size while the reader is framed into the open book (0 = real window)
   let ext = [];       // per spread: { lMax, rMin } content extents in half-frame px (measured)
   let baseL, baseR, leaf;
 
+  function themeStyle(t) { // the same variables, inline, for a scene drawn outside the reader
+    const c = t.colors;
+    return Object.entries({ bg: c.bg, title: c.title, body: c.body, kick: c.kick, meta: c.meta, 'meta-soft': c.metaSoft, line: c.line, 'on-photo': c.onPhoto })
+      .map(([k, v]) => `--b-${k}:${v}`).join(';') + `;--spine-strength:${t.spine};--highlight:${t.highlight};--page-pad:${padPx()}px`;
+  }
   function themeVars(t) {
     const c = t.colors;
     Object.entries({ bg: c.bg, title: c.title, body: c.body, kick: c.kick, meta: c.meta, 'meta-soft': c.metaSoft, line: c.line, 'on-photo': c.onPhoto })
@@ -158,14 +164,14 @@
     const probe = document.createElement('div');
     probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--page-pad)';
     reader.appendChild(probe);
-    const v = probe.getBoundingClientRect().width;
+    const v = probe.offsetWidth; // layout px: unaffected while the reader is scaled into the book
     probe.remove();
     return Math.round(v / 4) * 4 || 60;
   }
 
   /* geometry of spread i: page width P, one scale for both pages, group offsets */
   function geom(i) {
-    const vw = innerWidth, vh = innerHeight;
+    const vw = VW || innerWidth, vh = VH || innerHeight;
     const P = phone.matches ? vw : vw / 2;
     const pad = padPx();
     const g = phone.matches ? pad : GUTTER;
@@ -187,7 +193,7 @@
   }
 
   /* one page of spread i ('l' | 'r'), laid out for the current window */
-  function pageHTML(i, side) {
+  function pageGeo(i, side) {
     const t = THEMES[theme], s = buildSpread(t, i), G = geom(i);
     const left = side === 'l';
     // centre the photo composition in the page, but keep it clear of the margins and the spine gutter
@@ -198,15 +204,31 @@
     let cx = (G.gw - c0 - c1) / 2;
     cx = lo > hi ? (left ? hi : lo) : Math.min(hi, Math.max(lo, cx));
     const vars = `--sp:${G.sp};--gx:${G.lx}px;--gw:${G.gw}px;--cx:${cx}px;--gy:${G.py}px;--el:${G.el}px;--line-w:${G.lineW}px`;
-    let bleed = '';
     const bl = left ? s.bleedL : s.bleedR;
+    let bst = '';
     if (bl) { // fill the page edge to edge: Figma frame (710 x 912/901), scaled to cover, hinged at the spine
       const fh = left ? 901 : 912;
       const k = Math.max(G.P / 710, G.vh / fh);
       const x = left ? G.P - 710 * k : 0;
-      bleed = `<div class="bleed ${left ? 'bleed-l' : 'bleed-r t-photo'}" style="left:${x}px;top:${(G.vh - fh * k) / 2}px;height:${fh}px;transform:scale(${k})">${photo(t, bl[0], bl[1], 'fill', bl[2])}</div>`;
+      bst = `left:${x}px;top:${(G.vh - fh * k) / 2}px;height:${fh}px;transform:scale(${k})`;
     }
+    return { t, s, left, vars, bl, bst };
+  }
+  function pageHTML(i, side) {
+    const { t, s, left, vars, bl, bst } = pageGeo(i, side);
+    const bleed = bl ? `<div class="bleed ${left ? 'bleed-l' : 'bleed-r t-photo'}" style="${bst}">${photo(t, bl[0], bl[1], 'fill', bl[2])}</div>` : '';
     return `<div class="page-in" data-spread="${i}" style="${vars}">${bleed}<div class="grp ${left ? 'pl' : 'pr'}">${left ? s.left : s.right}</div></div>`;
+  }
+  // re-lay the shown spread for the current (virtual) window without rebuilding it (no image reloads)
+  function applyLayout() {
+    [baseL, baseR].forEach((pg) => {
+      const pi = pg && pg.firstElementChild;
+      if (!pi || !pi.dataset.spread) return;
+      const p = pageGeo(+pi.dataset.spread, pg === baseL ? 'l' : 'r');
+      pi.style.cssText = p.vars;
+      const bl = pi.querySelector(':scope > .bleed');
+      if (bl) bl.style.cssText = p.bst;
+    });
   }
 
   /* ---------------- desktop: two base pages + one leaf ---------------- */
@@ -319,7 +341,7 @@
   }
 
   function relayout() {
-    if (theme < 0) return;
+    if (theme < 0 || VH) return;
     if (phone.matches) { const keep = idx; mountPhone(); show(Math.min(keep, count() - 1), true); return; }
     if (isFlipping) commitFlip(); else renderStaticSpread(idx);
   }
@@ -398,29 +420,58 @@
     if (!open) return;
     open = false;
     if (isFlipping) commitFlip();
-    show(0, true);
     document.body.classList.remove('is-reading');
-    reader.classList.remove('on');
-    reader.setAttribute('aria-hidden', 'true');
-    if (onClose) onClose();
+    if (onClose && onClose(idx) === true) return; // main.js shrinks the spread into the book, then calls hideNow()
+    hideNow();
   }
   function hideNow() {
     open = false;
+    if (VH) frame(null);
     document.body.classList.remove('is-reading');
-    reader.classList.remove('on', 'measuring');
+    reader.classList.remove('on', 'measuring', 'framing');
     reader.setAttribute('aria-hidden', 'true');
+  }
+  /* frame the reader into a screen rect {x, y, w, h}: laid out for a window of
+     innerWidth x (h / s) and scaled by s = w / innerWidth, so it is the very same
+     picture as the scene drawn in the open book. null = back to the whole window. */
+  const FX = '<div class="rd-fx" aria-hidden="true"><span class="curl-l"></span><span class="curl-r"></span><span class="spine"></span><span class="hl-l"></span><span class="hl-r"></span></div>';
+  function frame(r) {
+    if (!r) {
+      VH = 0;
+      reader.classList.remove('framing');
+      reader.style.removeProperty('height');
+      reader.style.removeProperty('transform');
+      if (!phone.matches) applyLayout();
+      return;
+    }
+    const s = r.w / innerWidth;
+    VH = r.h / s;
+    reader.classList.remove('measuring');
+    reader.classList.add('framing', 'on');
+    reader.style.height = VH + 'px';
+    reader.style.transform = `translate(${r.x}px, ${r.y}px) scale(${s})`;
+    applyLayout();
+  }
+  // spread n of the current theme as a standalone scene, laid out for a window innerWidth x h
+  function scene(n, h) {
+    VH = h;
+    const t = THEMES[theme];
+    const html = phone.matches
+      ? `<div class="page base-l solo">${pageHTML(n, 'l')}</div>`
+      : `<div class="page base-l">${pageHTML(n, 'l')}</div><div class="page base-r">${pageHTML(n, 'r')}</div>${FX}`;
+    VH = 0;
+    return `<div class="rd-scene${t.dark ? ' is-dark' : ''}" style="${themeStyle(t)}">${html}</div>`;
   }
 
   window.StylingBook = {
     themes: THEMES,
     has: (i) => !!THEMES[i],
-    prepare, reveal, close, hideNow,
+    prepare, reveal, close, hideNow, frame, scene,
+    index: () => idx,
     isOpen: () => open,
     go: (n) => show(n, true),
     cover: (i) => img(THEMES[i].key, 1),
     onClose: (f) => { onClose = f; },
     onTheme: (f) => { onTheme = f; },
-    rect: (sel) => book.querySelector(sel).getBoundingClientRect(),
-    scale: () => geom(0).sp,
   };
 })();

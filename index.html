@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Styling Book — Kitchenart Library</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=33">
 </head>
 <body class="is-library">
   <!-- background grain: behind everything, hidden in the full view -->
@@ -28,19 +28,19 @@
       <div class="books" id="books">
         <button class="book" type="button" aria-label="Warm Wood, No.1" data-id="1">
           <span class="label">따뜻한 우드</span>
-          <span class="art"><img src="assets/book-1.png?v=31" alt="Warm Wood — Kitchen Styling Book No.1" draggable="false"></span>
+          <span class="art"><img src="assets/book-1.png?v=33" alt="Warm Wood — Kitchen Styling Book No.1" draggable="false"></span>
         </button>
         <button class="book" type="button" aria-label="Sage Green, No.2" data-id="2">
           <span class="label">싱그러운 그린</span>
-          <span class="art"><img src="assets/book-2.png?v=31" alt="Sage Green — Kitchen Styling Book No.2" draggable="false"></span>
+          <span class="art"><img src="assets/book-2.png?v=33" alt="Sage Green — Kitchen Styling Book No.2" draggable="false"></span>
         </button>
         <button class="book" type="button" aria-label="Clean White, No.3" data-id="3">
           <span class="label">깨끗한 화이트</span>
-          <span class="art"><img src="assets/book-3.png?v=31" alt="Clean White — Kitchen Styling Book No.3" draggable="false"></span>
+          <span class="art"><img src="assets/book-3.png?v=33" alt="Clean White — Kitchen Styling Book No.3" draggable="false"></span>
         </button>
         <button class="book" type="button" aria-label="Quiet Charcoal, No.4" data-id="4">
           <span class="label">차분한 차콜</span>
-          <span class="art"><img src="assets/book-4.png?v=31" alt="Quiet Charcoal — Kitchen Styling Book No.4" draggable="false"></span>
+          <span class="art"><img src="assets/book-4.png?v=33" alt="Quiet Charcoal — Kitchen Styling Book No.4" draggable="false"></span>
         </button>
       </div>
     </div>
@@ -53,14 +53,7 @@
     <div class="vpos">
       <div class="vbook">
         <!-- first leaf under the cover (right page) -->
-        <div class="rpage">
-          <div class="rhead">
-            <p>Digital<br><b>Edition</b></p>
-            <p>2026<br>Collection</p>
-          </div>
-          <img class="rphoto" alt="" draggable="false">
-          <span class="rfold"></span>
-        </div>
+        <div class="rpage"><div class="vsc"></div></div>
       </div>
     </div>
 
@@ -70,30 +63,9 @@
         <!-- front cover: outside = cover art, inside (back) = left page -->
         <div class="cover">
           <div class="face front"><img class="cimg" alt="" draggable="false"></div>
-          <div class="face back lpage">
-            <img class="llogo" src="assets/logo.svg" alt="Kitchenart">
-            <p class="lkicker"></p>
-            <h2 class="ltitle"></h2>
-            <p class="lko"></p>
-            <dl class="linfo">
-              <div><dt>Issue</dt><dd class="lno"></dd></div>
-              <div><dt>On the table</dt><dd class="lset"></dd></div>
-            </dl>
-          </div>
+          <div class="face back lpage"><div class="vsc"></div></div>
         </div>
       </div>
-    </div>
-
-    <!-- full view: the small spread grows into the reader's cover spread (texts filled by main.js) -->
-    <div class="fview" id="fview" aria-hidden="true">
-      <div class="fspine"></div>
-      <p class="ft fk"></p>
-      <h2 class="ft fh"></h2>
-      <p class="ft fko"></p>
-      <span class="fline"></span>
-      <dl class="ft fi fi1"><dt>Page</dt><dd>01</dd></dl>
-      <dl class="ft fi fi2"><dt>On the table</dt><dd>Casserole · Saucepan · Fry Pan</dd></dl>
-      <img class="fphoto" alt="" draggable="false">
     </div>
   </div>
 
@@ -120,7 +92,7 @@
     <p class="rd-count" aria-live="polite"></p>
   </section>
 
-  <script src="book.js?v=31"></script>
-  <script src="main.js?v=31"></script>
+  <script src="book.js?v=33"></script>
+  <script src="main.js?v=33"></script>
 </body>
 </html>

@@ -125,7 +125,6 @@
   const E_FLY = bezier(0.22, 1, 0.36, 1);
   const E_OPEN = bezier(0.6, 0.05, 0.25, 1);
   const E_FULL = bezier(0.65, 0, 0.35, 1);
-  const E_FV = bezier(0.76, 0, 0.24, 1);
 
   /* geometry of the viewer book (measured when it opens / on resize) */
   let g = null;
@@ -210,99 +209,51 @@
     });
     titleRow.style.opacity = String(1 - e1);
 
-    renderFv(f);
+    if (!useFv()) setNoise(f > 0 ? E_FULL(f) : 0);
   }
 
   /* =================================================================
-     Full view (Warm Wood): the spread box grows to the window, FLIP-style:
-     real left/top/width/height + font sizes, never scale
+     Full view: the open book's spread IS the reader's spread (book.js scene),
+     so opening = the whole scene grows from the book's rect to the window
+     (SB.frame), and the reader is already in place when it lands.
      ================================================================= */
-  const fview = document.getElementById('fview');
   const noise = document.getElementById('noise');
-  const headerEl = document.querySelector('.header');
   const FV_MS = 900;
   const NOISE = 0.05;
   const SB = window.StylingBook;
   const hasPages = () => SB.has(current);           // themes whose inner pages exist
   const useFv = () => hasPages() && !phone.matches; // desktop: the spread grows into the reader
-  let fvm = null;
-
-  function measureFv() {
-    const R = (sel) => viewer.querySelector(sel).getBoundingClientRect();
-    const S = (sel) => parseFloat(getComputedStyle(viewer.querySelector(sel)).fontSize);
-    const u = g.W / 426, vw = innerWidth, vh = innerHeight;
-    // targets = the reader's cover spread, measured where it will appear (book.js lays it out hidden)
-    const s = SB.scale(), B = SB.rect;
-    const t = (sel, lh0, tsel, fs1, lh1) => {
-      const r = R(sel), b = B(tsel);
-      return { a: { l: r.left, t: r.top, fs: S(sel), lh: lh0 }, b: { l: b.left, t: b.top, fs: fs1 * s, lh: lh1 } };
-    };
-    const li = R('.linfo'), bl = B('.t-line');
-    const c1 = R('.linfo > div:nth-child(1)'), c2 = R('.linfo > div:nth-child(2)');
-    const b1 = B('.t-i1'), b2 = B('.t-i2');
-    const dt = S('.linfo dt'), dd = S('.linfo dd');
-    const ph = R('.rphoto'), bp = B('.t-photo');
-    return {
-      c: { l: g.cx - g.W / 2, t: g.top, w: 2 * g.W, h: g.H },
-      kick: t('.lkicker', 1.4, '.t-kick', 20, 1.2),
-      title: t('.ltitle', 0.94, '.t-title', 124, 110 / 124),
-      ko: t('.lko', 1.4, '.t-ko', 18, 24 / 18),
-      line: { a: { l: li.left, t: li.top, w: li.width }, b: { l: bl.left, t: bl.top, w: bl.width } },
-      i1: { a: { l: c1.left, t: c1.top, dt, dd, gap: 3 * u }, b: { l: b1.left, t: b1.top, dt: 14 * s, dd: 14 * s, gap: 6 * s } },
-      i2: { a: { l: c2.left, t: c2.top, dt, dd, gap: 3 * u }, b: { l: b2.left, t: b2.top, dt: 14 * s, dd: 14 * s, gap: 6 * s } },
-      photo: { a: { l: ph.left, t: ph.top, r: ph.right, b: ph.bottom }, b: { l: Math.max(0, bp.left), t: Math.max(0, bp.top), r: Math.min(vw, bp.right), b: Math.min(vh, bp.bottom) } },
-    };
-  }
+  const vscs = [...viewer.querySelectorAll('.vsc')]; // [right page, left page (inside of the cover)]
 
   function setNoise(k) { // k: 0 = normal grain, 1 = hidden (full view)
     noise.style.opacity = String(NOISE * (1 - k));
     noise.classList.toggle('off', k >= 1);
   }
 
-  function renderFv(f) {
-    if (!(f > 0) || !useFv() || !fvm) {
-      fview.style.display = 'none';
-      headerEl.style.zIndex = '';
-      vposes.forEach((el) => { el.style.opacity = ''; });
-      setNoise(f > 0 ? E_FULL(f) : 0);
-      return;
-    }
-    const m = fvm, ef = E_FV(f), vw = innerWidth, vh = innerHeight;
-    setNoise(ef);
-    const L = m.c.l * (1 - ef), T = m.c.t * (1 - ef);
-    const set = (el, o) => Object.assign(el.style, o);
-    set(fview, { display: 'block', left: L + 'px', top: T + 'px', width: lerp(m.c.w, vw, ef) + 'px', height: lerp(m.c.h, vh, ef) + 'px' });
-    const k = reduce.matches ? 1 : clamp(f * 10); // quick hand-over from the real spread
-    fview.style.opacity = String(k);
-    vposes.forEach((el) => { el.style.opacity = String(1 - k); });
-    const c0 = rgb(THEMES[current].paper), c1 = rgb(SB.themes[current].colors.bg);
-    fview.style.background = 'rgb(' + c0.map((v, n) => Math.round(lerp(v, c1[n], ef))).join(', ') + ')';
-    fview.style.setProperty('--fe', (1 - ef).toFixed(4));
-
-    const text = (sel, it) => {
-      set(fview.querySelector(sel), {
-        left: lerp(it.a.l, it.b.l, ef) - L + 'px', top: lerp(it.a.t, it.b.t, ef) - T + 'px',
-        fontSize: lerp(it.a.fs, it.b.fs, ef) + 'px', lineHeight: String(lerp(it.a.lh, it.b.lh, ef)),
-      });
-    };
-    text('.fk', m.kick); text('.fh', m.title); text('.fko', m.ko);
-    set(fview.querySelector('.fline'), {
-      left: lerp(m.line.a.l, m.line.b.l, ef) - L + 'px', top: lerp(m.line.a.t, m.line.b.t, ef) - T + 'px',
-      width: lerp(m.line.a.w, m.line.b.w, ef) + 'px',
-    });
-    [['.fi1', m.i1], ['.fi2', m.i2]].forEach(([sel, it]) => {
-      const el = fview.querySelector(sel);
-      set(el, { left: lerp(it.a.l, it.b.l, ef) - L + 'px', top: lerp(it.a.t, it.b.t, ef) - T + 'px' });
-      el.querySelector('dt').style.fontSize = lerp(it.a.dt, it.b.dt, ef) + 'px';
-      el.querySelector('dd').style.fontSize = lerp(it.a.dd, it.b.dd, ef) + 'px';
-      el.style.setProperty('--fgap', lerp(it.a.gap, it.b.gap, ef) + 'px');
-    });
-    const p = m.photo;
-    set(fview.querySelector('.fphoto'), {
-      left: lerp(p.a.l, p.b.l, ef) - L + 'px', top: lerp(p.a.t, p.b.t, ef) - T + 'px',
-      width: lerp(p.a.r - p.a.l, p.b.r - p.b.l, ef) + 'px', height: lerp(p.a.b - p.a.t, p.b.b - p.b.t, ef) + 'px',
+  // draw the reader's spread n into the open book: rendered for a window-wide scene, scaled to the book
+  let sceneN = 0;
+  function paintScene(n) {
+    if (!hasPages() || !g) return;
+    sceneN = n;
+    const vw = innerWidth, s = (phone.matches ? g.W : 2 * g.W) / vw, h = g.H / s;
+    const html = SB.scene(n, h);
+    vscs.forEach((el, k) => {
+      const right = el.closest('.rpage');
+      el.innerHTML = html;
+      el.style.width = vw + 'px';
+      el.style.height = h + 'px';
+      // right page shows the scene's right half, the cover's inside its left half
+      el.style.transform = `translateX(${right && !phone.matches ? -g.W : 0}px) scale(${s})`;
     });
   }
+
+  // the open spread's rect on screen (right page + the cover lying open on the left)
+  function bookRect() {
+    const r = viewer.querySelector('.rpage').getBoundingClientRect();
+    return { x: r.left - r.width, y: r.top, w: 2 * r.width, h: r.height };
+  }
+  const lerpRect = (a, e) => ({ x: lerp(a.x, 0, e), y: lerp(a.y, 0, e), w: lerp(a.w, innerWidth, e), h: lerp(a.h, innerHeight, e) });
+  let fvFrom = null; // book rect the current grow/shrink runs from
 
   /* ---- tween helpers (rAF) ---- */
   let rafId = 0;
@@ -326,35 +277,16 @@
   };
 
   function fill(i) {
-    const t = THEMES[i];
-    $('.cimg').src = `assets/book-${i + 1}.png?v=31`;
-    $('.rphoto').src = `assets/photo-${i + 1}.jpg`;
-    $('.lkicker').textContent = `Kitchen Styling Book · ${t.no}`;
-    $('.ltitle').innerHTML = t.lines.join('<br>');
-    $('.lko').textContent = t.ko;
-    $('.lno').textContent = t.no;
-    $('.lset').textContent = '3 Pieces Set';
-    viewer.style.setProperty('--paper', t.paper);
-    if (SB.has(i)) { // the full view grows into this theme's cover spread
-      const b = SB.themes[i];
-      fview.querySelector('.fk').textContent = `Kitchen Styling Book · ${b.no}`;
-      fview.querySelector('.fh').innerHTML = b.lines.join('<br>');
-      fview.querySelector('.fko').textContent = b.ko;
-      fview.querySelector('.fphoto').src = SB.cover(i);
-      fview.style.setProperty('--fv-title', b.colors.title);
-      fview.style.setProperty('--fv-kick', b.colors.kick);
-      fview.style.setProperty('--fv-body', b.colors.body);
-      fview.style.setProperty('--fv-meta', b.colors.meta);
-      fview.style.setProperty('--fv-meta-soft', b.colors.metaSoft);
-    }
+    $('.cimg').src = `assets/book-${i + 1}.png?v=33`;
+    viewer.style.setProperty('--paper', SB.has(i) ? SB.themes[i].colors.bg : THEMES[i].paper);
+    if (SB.has(i)) { SB.prepare(i); paintScene(0); } // reader built (hidden) + its spread 1 in the book
   }
-  const rgb = (hex) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16));
 
   function prepare(i) {
     current = i;
-    fill(i);
     g = layout();
     Object.assign(g, measureBook(i));
+    fill(i);
     startOpacity = books.map((b) => parseFloat(getComputedStyle(b).opacity) || 1);
     viewer.classList.toggle('rm', reduce.matches);
     viewer.classList.add('on');
@@ -393,19 +325,28 @@
 
   function toFull() {
     if (busy || state !== 'spread') return;
-    if (hasPages() && phone.matches) { SB.prepare(current); SB.reveal(); return; } // phones: straight to the pages
+    if (hasPages() && phone.matches) { SB.reveal(); return; } // phones: straight to the pages
     busy = true;
     setState('full');
-    if (useFv()) { SB.prepare(current); fvm = measureFv(); }
-    const ms = useFv() ? (reduce.matches ? 200 : FV_MS) : 800;
-    tween(0, 1, ms, (f) => render(1, f), () => {
-      busy = false;
-      if (useFv()) SB.reveal(); // hand over to the reader (its cover spread is the same picture)
-    });
+    if (useFv() && reduce.matches) { setNoise(1); SB.reveal(); busy = false; return; }
+    if (useFv()) {
+      fvFrom = bookRect();
+      SB.frame(fvFrom);                                      // same picture as the book, on top of it
+      vposes.forEach((el) => { el.style.opacity = '0'; });
+      tween(0, 1, FV_MS, (f) => { const e = E_FLY(f); curF = f; SB.frame(lerpRect(fvFrom, e)); setNoise(e); }, () => {
+        SB.frame(null); SB.reveal(); busy = false;           // it already is the reader's spread
+      });
+      return;
+    }
+    tween(0, 1, 800, (f) => render(1, f), () => { busy = false; });
   }
 
   // reader closed (close button / Esc): back to the library
-  SB.onClose(() => { closeBook(); });
+  SB.onClose(() => {
+    if (state === 'full' && useFv()) { if (busy) return false; closeBook(); return true; } // shrink back into the book
+    closeBook();
+    return false;
+  });
   // last page: jump to another theme's book
   SB.onTheme((n) => {
     if (n === current || !SB.has(n) || busy) return;
@@ -413,13 +354,23 @@
     current = n;
     books[n].classList.add('is-chosen');
     fill(n);
-    SB.prepare(n);
     SB.reveal();
   });
 
   function fromFull(done) {
-    setState('spread');
-    tween(1, 0, useFv() ? (reduce.matches ? 200 : FV_MS) : 800, (f) => render(1, f), done);
+    const end = () => {
+      vposes.forEach((el) => { el.style.opacity = ''; });
+      SB.hideNow();
+      setNoise(0);
+      curF = 0;
+      setState('spread');
+      done();
+    };
+    if (!useFv()) { setState('spread'); tween(1, 0, 800, (f) => render(1, f), () => { setNoise(0); done(); }); return; }
+    paintScene(SB.index());       // the book now holds the spread being read
+    if (reduce.matches) { end(); return; }
+    fvFrom = bookRect();
+    tween(1, 0, FV_MS, (f) => { const e = E_FLY(f); curF = f; SB.frame(lerpRect(fvFrom, e)); setNoise(e); }, end);
   }
 
   function closeBook() {
@@ -489,8 +440,9 @@
     }
     const keep = { x0: g.x0, y0: g.y0, s0: g.s0 };
     g = Object.assign(layout(), keep);
-    render(curP, curF); // re-render the current moment of the timeline at the new size
-    if (curF > 0 && useFv()) { fvm = measureFv(); renderFv(curF); }
+    render(curP, useFv() ? 0 : curF); // re-render the current moment of the timeline at the new size
+    paintScene(sceneN);
+    if (state === 'full' && useFv() && busy) { fvFrom = bookRect(); SB.frame(lerpRect(fvFrom, E_FLY(curF))); }
   });
 
   /* =================================================================
@@ -587,9 +539,10 @@
   if (q.has('read')) {
     setTimeout(() => {
       const i = Number(q.get('book') || 0);
-      prepare(i); render(1, 0); setState(phone.matches ? 'spread' : 'full');
+      prepare(i); render(1, 0); setState(phone.matches ? 'spread' : 'full'); setNoise(phone.matches ? 0 : 1);
       document.getElementById('reader').style.transition = 'none';
-      SB.prepare(i); SB.reveal(); SB.go(Number(q.get('read')));
+      vposes.forEach((el) => { el.style.opacity = phone.matches ? '' : '0'; });
+      SB.reveal(); SB.go(Number(q.get('read')));
       document.querySelectorAll('#reader img').forEach((im) => { im.loading = 'eager'; });
     }, 400);
   }
@@ -598,7 +551,6 @@
       const i = Number(q.get('book') || 0);
       prepare(i);
       setState(Number(q.get('seek')) >= 1 ? 'spread' : 'opening');
-      if (Number(q.get('full') || 0) > 0 && useFv()) { render(1, 0); fvm = measureFv(); setState('full'); }
       render(clamp(Number(q.get('seek'))), clamp(Number(q.get('full') || 0)));
     }, 400);
   }
