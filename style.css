@@ -445,9 +445,13 @@ body {
   position: absolute; z-index: 6; padding: 0; border: 0; cursor: pointer; border-radius: 50%;
   display: grid; place-items: center; background: none;
 }
-.rd-close { right: 8px; top: 8px; width: 48px; height: 48px; }
-.reader.at-cover .rd-close { right: auto; } /* book.js puts it on the Figma spot */
-.rd-close img { display: block; width: 48px; height: 48px; }
+/* close: one fixed spot on every spread, on the same right edge as the next arrow */
+.rd-close { position: fixed; top: 16px; right: 16px; width: 48px; height: 48px; }
+.rd-close, .rd-nav {
+  color: #2a2a2a;
+  background: radial-gradient(circle 34.8px at 24px 13.2px, rgba(255, 255, 255, 0.6), rgba(225, 225, 225, 0.6));
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
 .rd-nav {
   top: 50%; width: 48px; height: 48px; margin-top: -24px; color: #2a2a2a;
   background: radial-gradient(circle 34.8px at 24px 13.2px, rgba(255, 255, 255, 0.6), rgba(225, 225, 225, 0.6));
@@ -465,7 +469,7 @@ body {
   .rd-book::-webkit-scrollbar { display: none; }
   .page.pg { position: relative; flex: none; left: auto; width: 100vw; height: 100%; scroll-snap-align: start; }
   .rd-fx, .rd-nav, .leaf { display: none; }
-  .rd-close, .reader.at-cover .rd-close { left: auto; right: 12px; top: 12px; }
+  .rd-close { top: 12px; right: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reader, .reader.on, .leaf { transition: none; }

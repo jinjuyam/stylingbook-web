@@ -18,7 +18,7 @@
   Phones (<=768px): one page per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=26';
+  const V = 'v=27';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
   const GUTTER = 32;           // min clearance from the spine, both pages (px)
   const FLIP_MS = 800;         // keep in step with .leaf transition in style.css
@@ -280,7 +280,6 @@
     themeVars(t);
     measure(t);
     if (phone.matches) mountPhone(); else { mountDesktop(); renderStaticSpread(idx); }
-    placeClose();
   }
   function count() { return phone.matches ? SPREAD_COUNT * 2 : SPREAD_COUNT; }
 
@@ -302,17 +301,7 @@
     reader.querySelector('.rd-count').textContent = `${idx + 1} / ${count()}`;
     const atCover = phone.matches ? idx <= 1 : idx === 0;
     reader.classList.toggle('at-cover', atCover);
-    placeClose();
     if (open) preload(phone.matches ? idx >> 1 : idx);
-  }
-
-  // close: the Figma spot on the cover spread (right page, half-frame x 634, y 33)
-  function placeClose() {
-    if (theme < 0 || phone.matches) { btnClose.style.left = btnClose.style.top = ''; return; }
-    if (!reader.classList.contains('at-cover')) { btnClose.style.left = btnClose.style.top = ''; return; }
-    const G = geom(0);
-    btnClose.style.left = innerWidth / 2 + G.P - G.pad - 26 * G.sp + 'px';
-    btnClose.style.top = Math.max(8, G.py + 33 * G.sp) + 'px';
   }
 
   // lazy images: once the book is open, fetch the neighbouring spreads' photos
@@ -329,7 +318,6 @@
     if (theme < 0) return;
     if (phone.matches) { const keep = idx; mountPhone(); show(Math.min(keep, count() - 1), true); return; }
     if (isFlipping) commitFlip(); else renderStaticSpread(idx);
-    placeClose();
   }
 
   /* ---------------- input (ignored while a leaf is turning) ---------------- */
