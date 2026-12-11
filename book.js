@@ -18,13 +18,15 @@
   Phones (<=768px): one page per screen, native swipe (scroll-snap).
 */
 (() => {
-  const V = 'v=36';
+  const V = 'v=38';
   const img = (theme, n) => `assets/book/${theme}/${String(n).padStart(2, '0')}.webp?${V}`;
   const GUTTER = 32;           // min clearance from the spine, both pages (px)
   const FLIP_MS = 800;         // keep in step with .leaf transition in style.css
 
   const THEMES = [
     {
+      // spread 4 hotspots: x / y = % of the photo itself (adjust freely); product = index in products(t)
+      hotspots: [{ photo: 's4-a', product: 0, x: 23, y: 56 }, { photo: 's4-a', product: 1, x: 41, y: 58 }, { photo: 's4-a', product: 2, x: 63, y: 62 }],
       key: 'wood', no: 'No.1', mpos: {"1":"48% 60%","3":"52% 42%","7":"43% 50%","11":"50% 44%"}, lines: ['Warm', 'Wood'], name: 'Warm Wood', paper: '#eae3cf',
       ko: '따뜻한 우드 주방', fin: '일상의 주방에 자연스럽게 스며드는 온기',
       spine: 0.12, highlight: 0.04,
@@ -40,9 +42,9 @@
         [{ x: -77, y: 0, w: 572, h: 572 }],
       ],
     },
-    {"key":"green","mpos":{"1":"48% 41%","3":"56% 50%","7":"43% 50%","11":"50% 44%"},"no":"No.2","lines":["Sage","Green"],"name":"Sage Green","paper":"#ccd3b9","ko":"싱그러운 세이지 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#ccd3b9","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["싱그러운 색감으로 채우는 일상의 여유","자연의 색을 담은 따뜻한 한 끼","싱그러운 색감으로 완성하는 식탁",["편안한 색감,","한결 여유로운 주방"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":0,"y":0,"w":746,"h":1114}],[{"x":-15,"y":-78,"w":453,"h":680},{"x":-432,"y":-17,"w":1416,"h":944}],[{"x":-31,"y":0,"w":472,"h":472},{"x":1,"y":-2,"w":314,"h":471},{"x":-230,"y":-131,"w":1039,"h":693}],[{"x":-115,"y":-11,"w":962,"h":642},{"x":-3,"y":-19,"w":295,"h":442},{"x":-5,"y":-30,"w":438,"h":438},{"x":-24,"y":-11,"w":294,"h":441}],[{"x":0,"y":-23,"w":710,"h":1065},{"x":-6,"y":-95,"w":585,"h":585}],[{"x":-77,"y":0,"w":572,"h":572}]]},
-    {"key":"white","mpos":{"1":"50% 55%","3":"52% 59%","7":"45% 47%","11":"50% 50%"},"no":"No.3","lines":["Clean","White"],"name":"Clean White","paper":"#f2f2f2","ko":"단정한 화이트 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#f2f2f2","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["깨끗한 색감 위에 더해지는 맛있는 일상.","깨끗한 색감에 온기를 더한 한 끼","세 가지 아이템으로 완성한 정돈된 주방",["자주 쓰는 건 손 닿는 곳에,","꺼내 두어도 예쁘게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-54,"y":-111,"w":819,"h":1023}],[{"x":-16,"y":-71,"w":470,"h":705},{"x":-35,"y":-206,"w":745,"h":1118}],[{"x":-19,"y":-32,"w":354,"h":531},{"x":-42,"y":0,"w":520,"h":780},{"x":0,"y":-136,"w":490,"h":735}],[{"x":-41,"y":-48,"w":756,"h":756},{"x":-15,"y":-109,"w":373,"h":560},{"x":-369,"y":-112,"w":885,"h":590},{"x":-70,"y":-31,"w":401,"h":267}],[{"x":0,"y":-82,"w":710,"h":1065},{"x":-60,"y":-115,"w":658,"h":658}],[{"x":-77,"y":0,"w":572,"h":572}]]},
-    {"key":"charcoal","mpos":{"1":"50% 50%","3":"47% 55%","7":"58% 50%","11":"50% 53%"},"no":"No.4","lines":["Quiet","Charcoal"],"name":"Quiet Charcoal","paper":"#545454","ko":"차분한 차콜 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.32,"highlight":0.06,"dark":true,"colors":{"bg":"#545454","title":"#ffffff","body":"#ffffff","kick":"#ffffffcc","meta":"#ffffff","metaSoft":"#ffffffcc","line":"rgba(255,255,255,0.1)","onPhoto":"#ffffff"},"captions":["뚜껑을 여는 순간, 주방에 온기가 번져요.","차분한 공간에서 즐기는 요리의 순간","깊이 있는 색감으로 완성하는 식탁",["쓰임새는 편안하게,","공간은 한층 더 세련되게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-9,"y":1,"w":728,"h":910}],[{"x":-13,"y":-74,"w":464,"h":696},{"x":-364,"y":-112,"w":1536,"h":1024}],[{"x":0,"y":-89,"w":370,"h":555},{"x":1,"y":-2,"w":314,"h":471},{"x":-246,"y":-84,"w":982,"h":654}],[{"x":-256,"y":-11,"w":962,"h":642},{"x":-12,"y":-26,"w":317,"h":476},{"x":-117,"y":-64,"w":662,"h":441},{"x":-8,"y":-141,"w":269,"h":403}],[{"x":0,"y":-113,"w":710,"h":1065},{"x":-40,"y":-81,"w":602,"h":602}],[{"x":-48,"y":-6,"w":574,"h":574}]]},
+    {"hotspots":[{"photo":"s4-a","product":1,"x":35,"y":43},{"photo":"s4-c","product":0,"x":51,"y":47}],"key":"green","mpos":{"1":"48% 41%","3":"56% 50%","7":"43% 50%","11":"50% 44%"},"no":"No.2","lines":["Sage","Green"],"name":"Sage Green","paper":"#ccd3b9","ko":"싱그러운 세이지 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#ccd3b9","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["싱그러운 색감으로 채우는 일상의 여유","자연의 색을 담은 따뜻한 한 끼","싱그러운 색감으로 완성하는 식탁",["편안한 색감,","한결 여유로운 주방"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":0,"y":0,"w":746,"h":1114}],[{"x":-15,"y":-78,"w":453,"h":680},{"x":-432,"y":-17,"w":1416,"h":944}],[{"x":-31,"y":0,"w":472,"h":472},{"x":1,"y":-2,"w":314,"h":471},{"x":-230,"y":-131,"w":1039,"h":693}],[{"x":-115,"y":-11,"w":962,"h":642},{"x":-3,"y":-19,"w":295,"h":442},{"x":-5,"y":-30,"w":438,"h":438},{"x":-24,"y":-11,"w":294,"h":441}],[{"x":0,"y":-23,"w":710,"h":1065},{"x":-6,"y":-95,"w":585,"h":585}],[{"x":-77,"y":0,"w":572,"h":572}]]},
+    {"hotspots":[{"photo":"s4-a","product":0,"x":28,"y":58},{"photo":"s4-a","product":1,"x":58,"y":61},{"photo":"s4-a","product":2,"x":68,"y":48}],"key":"white","mpos":{"1":"50% 55%","3":"52% 59%","7":"45% 47%","11":"50% 50%"},"no":"No.3","lines":["Clean","White"],"name":"Clean White","paper":"#f2f2f2","ko":"단정한 화이트 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.12,"highlight":0.04,"colors":{"bg":"#f2f2f2","title":"#231815","body":"#4a4544","kick":"#3c3938cc","meta":"#524c4b","metaSoft":"#524c4bcc","line":"rgba(0,0,0,0.1)","onPhoto":"#ffffff"},"captions":["깨끗한 색감 위에 더해지는 맛있는 일상.","깨끗한 색감에 온기를 더한 한 끼","세 가지 아이템으로 완성한 정돈된 주방",["자주 쓰는 건 손 닿는 곳에,","꺼내 두어도 예쁘게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-54,"y":-111,"w":819,"h":1023}],[{"x":-16,"y":-71,"w":470,"h":705},{"x":-35,"y":-206,"w":745,"h":1118}],[{"x":-19,"y":-32,"w":354,"h":531},{"x":-42,"y":0,"w":520,"h":780},{"x":0,"y":-136,"w":490,"h":735}],[{"x":-41,"y":-48,"w":756,"h":756},{"x":-15,"y":-109,"w":373,"h":560},{"x":-369,"y":-112,"w":885,"h":590},{"x":-70,"y":-31,"w":401,"h":267}],[{"x":0,"y":-82,"w":710,"h":1065},{"x":-60,"y":-115,"w":658,"h":658}],[{"x":-77,"y":0,"w":572,"h":572}]]},
+    {"hotspots":[{"photo":"s4-a","product":2,"x":22,"y":62},{"photo":"s4-a","product":0,"x":43,"y":56},{"photo":"s4-a","product":1,"x":54,"y":65}],"key":"charcoal","mpos":{"1":"50% 50%","3":"47% 55%","7":"58% 50%","11":"50% 53%"},"no":"No.4","lines":["Quiet","Charcoal"],"name":"Quiet Charcoal","paper":"#545454","ko":"차분한 차콜 주방","fin":"일상의 주방에 자연스럽게 스며드는 온기","spine":0.32,"highlight":0.06,"dark":true,"colors":{"bg":"#545454","title":"#ffffff","body":"#ffffff","kick":"#ffffffcc","meta":"#ffffff","metaSoft":"#ffffffcc","line":"rgba(255,255,255,0.1)","onPhoto":"#ffffff"},"captions":["뚜껑을 여는 순간, 주방에 온기가 번져요.","차분한 공간에서 즐기는 요리의 순간","깊이 있는 색감으로 완성하는 식탁",["쓰임새는 편안하게,","공간은 한층 더 세련되게"],"물이 끓는 동안, 잠깐 쉬어가는 오후"],"photos":[[{"x":-9,"y":1,"w":728,"h":910}],[{"x":-13,"y":-74,"w":464,"h":696},{"x":-364,"y":-112,"w":1536,"h":1024}],[{"x":0,"y":-89,"w":370,"h":555},{"x":1,"y":-2,"w":314,"h":471},{"x":-246,"y":-84,"w":982,"h":654}],[{"x":-256,"y":-11,"w":962,"h":642},{"x":-12,"y":-26,"w":317,"h":476},{"x":-117,"y":-64,"w":662,"h":441},{"x":-8,"y":-141,"w":269,"h":403}],[{"x":0,"y":-113,"w":710,"h":1065},{"x":-40,"y":-81,"w":602,"h":602}],[{"x":-48,"y":-6,"w":574,"h":574}]]},
   ];
 
   // names for the theme list on the last page (all four, even before their pages exist)
@@ -51,6 +53,35 @@
     { key: 'white', name: 'Clean White' }, { key: 'charcoal', name: 'Quiet Charcoal' },
   ];
 
+  /* ---------------- products for the spread-4 hotspots ----------------
+     Placeholder copy per theme until real product data is supplied (t.products overrides). */
+  function products(t) {
+    if (t.products) return t.products;
+    return [
+      { cat: 'Casserole', name: '세라믹 양수냄비 20cm', price: '가격 준비 중', img: [3, 0],
+        desc: `${t.ko}에 어울리는 ${t.name} 컬러의 양수냄비예요. 넉넉한 깊이로 국물 요리와 찜 요리에 두루 쓰기 좋아요. (자리표시 설명)`,
+        tags: [t.name, '인덕션 사용', '세라믹 코팅'] },
+      { cat: 'Saucepan', name: '세라믹 편수냄비 18cm', price: '가격 준비 중', img: [3, 0],
+        desc: `한 손으로 가볍게 쓰는 편수냄비예요. 우드 손잡이가 ${t.name} 주방의 분위기를 살려줘요. (자리표시 설명)`,
+        tags: [t.name, '우드 손잡이', '1-2인 요리'] },
+      { cat: 'Fry Pan', name: '세라믹 프라이팬 28cm', price: '가격 준비 중', img: [3, 0],
+        desc: `매일 쓰는 프라이팬도 꺼내 두고 싶게. 고르게 열이 전달돼 굽기와 볶음에 좋아요. (자리표시 설명)`,
+        tags: [t.name, '논스틱', '인덕션 사용'] },
+    ];
+  }
+  // a hotspot sits on the photo: desktop = Figma px inside the photo box; phones = placed by placeSpots()
+  const HS_IMG = { 's4-a': 7, 's4-b': 8, 's4-c': 9, 's4-d': 10 };
+  const HS_BOX = { 's4-a': [636, 619], 's4-b': [292, 423], 's4-c': [427, 377], 's4-d': [261, 222] };
+  const spotBtn = (t, h, style) => `<button type="button" class="hs" data-product="${h.product}" aria-label="${esc(products(t)[h.product].name)} 정보 보기" style="${style}"><i></i></button>`;
+  function spotsFor(t, cls, crop) {
+    const [bw, bh] = HS_BOX[cls];
+    return (t.hotspots || []).filter((h) => h.photo === cls).map((h) => {
+      const x = crop.x + (h.x / 100) * crop.w, y = crop.y + (h.y / 100) * crop.h;
+      if (x < 16 || x > bw - 16 || y < 16 || y > bh - 16) return ''; // not in the visible part
+      return spotBtn(t, h, `left:calc(${x}px + ${cls === 's4-a' ? 'var(--el, 0px)' : '0px'});top:${y}px`);
+    }).join('');
+  }
+
   /* ---------------- the one layout ----------------
      Positions are Figma px inside a 720x900 half frame: left page = Figma x,
      right page = Figma x - 720 (see .pl / .pr rules in style.css). */
@@ -58,10 +89,10 @@
   const lines = (a) => (Array.isArray(a) ? a.map(esc).join('<br>') : esc(a));
 
   let measuring = false; // while measuring, photos get no src (nothing is downloaded)
-  function photo(t, n, crop, cls, eager) {
+  function photo(t, n, crop, cls, eager, extra = '') {
     const c = crop, src = measuring ? '' : `src="${img(t.key, n)}"`;
     return `<div class="ph ${cls}"><img ${src} alt="" draggable="false" ${eager ? '' : 'loading="lazy" '}decoding="async"
-      style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px"></div>`;
+      style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px">${extra}</div>`;
   }
   const atm = (t) => `<p class="bl l-atm">Atmosphere</p><p class="bl l-theme">${esc(t.name)}</p>`;
   const kit = '<p class="bl l-kit">Kitchen Styling Book</p>';
@@ -89,8 +120,8 @@
         left: `${atm(t)}${photo(t, 4, P[2][0], 's3-a')}${photo(t, 5, P[2][1], 's3-b')}<p class="cap s3-cap1">${lines(t.captions[1])}</p>${pnL('05')}`,
         right: `${kit}${photo(t, 6, P[2][2], 's3-c')}<p class="cap s3-cap2">${lines(t.captions[2])}</p>${pnR('06')}` };
       case 3: return { // big photo + small collage
-        left: `${atm(t)}${photo(t, 7, P[3][0], 's4-a edge-l')}${pnL('07')}`,
-        right: `${kit}${photo(t, 8, P[3][1], 's4-b')}${photo(t, 9, P[3][2], 's4-c')}${photo(t, 10, P[3][3], 's4-d')}<p class="cap s4-cap">${lines(t.captions[3])}</p>${pnR('08')}` };
+        left: `${atm(t)}${photo(t, 7, P[3][0], 's4-a edge-l', false, spotsFor(t, 's4-a', P[3][0]))}${pnL('07')}`,
+        right: `${kit}${photo(t, 8, P[3][1], 's4-b', false, spotsFor(t, 's4-b', P[3][1]))}${photo(t, 9, P[3][2], 's4-c', false, spotsFor(t, 's4-c', P[3][2]))}${photo(t, 10, P[3][3], 's4-d', false, spotsFor(t, 's4-d', P[3][3]))}<p class="cap s4-cap">${lines(t.captions[3])}</p>${pnR('08')}` };
       case 4: return { // kettle spread
         left: `${atm(t)}${pnL('09')}`,
         right: `${kit}${photo(t, 12, P[4][1], 's5-b')}<p class="cap s5-cap">${lines(t.captions[4])}</p>${pnR('10')}`, bleedL: [11, P[4][0]] };
@@ -130,7 +161,21 @@
   }
   function mphoto(t, n, full) {
     const src = measuring ? '' : `src="${img(t.key, n)}"`;
-    return `<div class="m-ph${full ? ' full' : ''}"><img ${src} alt="" draggable="false" ${n === 1 ? '' : 'loading="lazy" '}decoding="async" style="object-position:${mpos(t, n)}"></div>`;
+    const [s, k] = PHOTO_AT[n], c = t.photos[s][k];
+    const spots = (t.hotspots || []).filter((h) => HS_IMG[h.photo] === n)
+      .map((h) => spotBtn(t, h, '').replace('<button ', `<button data-ix="${h.x / 100}" data-iy="${h.y / 100}" data-ar="${c.w / c.h}" `)).join('');
+    return `<div class="m-ph${full ? ' full' : ''}"><img ${src} alt="" draggable="false" ${n === 1 ? '' : 'loading="lazy" '}decoding="async" style="object-position:${mpos(t, n)}">${spots}</div>`;
+  }
+  // phones: a spot follows its point on the photo through object-fit: cover + object-position
+  function placeSpots(root) {
+    root.querySelectorAll('.m-ph .hs').forEach((b) => {
+      const box = b.parentElement, bw = box.clientWidth, bh = box.clientHeight, ar = +b.dataset.ar;
+      const [px, py] = getComputedStyle(box.querySelector('img')).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const s = Math.max(bw / ar, bh), iw = s * ar, ih = s;   // displayed image size (height = s)
+      const x = (bw - iw) * px + b.dataset.ix * iw, y = (bh - ih) * py + b.dataset.iy * ih;
+      const ok = x >= 16 && x <= bw - 16 && y >= 16 && y <= bh - 16;
+      b.style.left = x + 'px'; b.style.top = y + 'px'; b.hidden = !ok;
+    });
   }
   const mcap = (a) => `<p class="m-cap">${lines(a)}</p>`;
   function phonePage(t, n) {
@@ -315,6 +360,7 @@
   let flipTimer = 0, flipEnd = null, committed = true;
   function flip(dir) {
     if (isFlipping || !open) return;
+    closePanel();
     const to = idx + dir;
     if (to < 0 || to >= count()) return;
     if (phone.matches) { if (reduce.matches) show(to); else pushPhone(to, dir); return; }
@@ -362,6 +408,7 @@
   function paintPhone(n) {
     mcur.className = `mpg ${n % 2 ? 'is-r' : 'is-l'}`;
     mcur.innerHTML = mpgHTML(n);
+    placeSpots(mcur);
   }
   // push transition: the new page slides in, the old one slides out with a shadow passing its edge (300ms)
   const PUSH_MS = 300;
@@ -373,6 +420,7 @@
     inn.innerHTML = mpgHTML(to);
     inn.style.transform = `translateX(${dir * 100}%)`;
     book.appendChild(inn);
+    placeSpots(inn);
     out.classList.add(dir > 0 ? 'out-l' : 'out-r');
     void inn.offsetWidth;
     book.classList.add('pushing');
@@ -395,6 +443,7 @@
   function count() { return phone.matches ? SPREAD_COUNT * 2 : SPREAD_COUNT; }
 
   function show(n, instant) {
+    closePanel();
     idx = n;
     if (phone.matches) {
       if (isFlipping) { clearTimeout(pushTimer); book.querySelectorAll('.mpg').forEach((el) => { if (el !== mcur) el.remove(); }); mcur.style.transform = ''; book.classList.remove('pushing'); isFlipping = false; }
@@ -428,9 +477,48 @@
 
   function relayout() {
     if (theme < 0 || VH) return;
-    if (phone.matches || !baseL || !baseL.isConnected) return; // phones: CSS flow layout; mid-rotation: the change handler rebuilds
+    if (phone.matches) { if (mcur) placeSpots(mcur); return; }
+    if (!baseL || !baseL.isConnected) return; // phones: CSS flow layout; mid-rotation: the change handler rebuilds
     if (isFlipping) commitFlip(); else renderStaticSpread(idx);
   }
+
+  /* ---------------- product panel (spread 4 hotspots) ---------------- */
+  const panel = reader.querySelector('.rd-panel'), dim = reader.querySelector('.rd-dim');
+  let panelOpen = false, panelFrom = null;
+  function openPanel(k, from) {
+    const t = THEMES[theme], p = products(t)[k];
+    if (!p) return;
+    const im = panel.querySelector('.pnl-img img'), h = (t.hotspots || []).find((x) => x.product === k);
+    im.style.visibility = '';
+    im.onerror = () => { im.style.visibility = 'hidden'; }; // a light grey box stays
+    im.src = img(t.key, h ? HS_IMG[h.photo] : 7);
+    im.style.objectPosition = h ? `${h.x}% ${h.y}%` : '';
+    panel.querySelector('.pnl-cat').textContent = `${t.name} · ${p.cat}`;
+    panel.querySelector('.pnl-name').textContent = p.name;
+    panel.querySelector('.pnl-price').textContent = p.price;
+    panel.querySelector('.pnl-desc').textContent = p.desc;
+    panel.querySelector('.pnl-tags').innerHTML = p.tags.map((x) => `<li>${esc(x)}</li>`).join('');
+    panelOpen = true; panelFrom = from || null;
+    reader.classList.add('panel-open');
+    panel.setAttribute('aria-hidden', 'false');
+    panel.querySelector('.pnl-close').focus({ preventScroll: true });
+  }
+  function closePanel() {
+    if (!panelOpen) return;
+    panelOpen = false;
+    reader.classList.remove('panel-open');
+    panel.setAttribute('aria-hidden', 'true');
+    if (panelFrom && panelFrom.isConnected) panelFrom.focus({ preventScroll: true }); else reader.focus({ preventScroll: true });
+    panelFrom = null;
+  }
+  // one listener for the whole reader: hotspots (event delegation), not while a page is turning
+  reader.addEventListener('click', (e) => {
+    const spot = e.target.closest('[data-product]');
+    if (!spot || !open || isFlipping || panelOpen) return;
+    openPanel(Number(spot.dataset.product), spot);
+  });
+  panel.querySelector('.pnl-close').addEventListener('click', closePanel);
+  dim.addEventListener('click', closePanel);
 
   /* ---------------- input (ignored while a leaf is turning) ---------------- */
   btnPrev.addEventListener('click', () => flip(-1));
@@ -443,6 +531,11 @@
 
   window.addEventListener('keydown', (e) => {
     if (!open) return;
+    if (panelOpen) { // the panel takes Esc; arrows don't turn pages behind it
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel(); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') e.preventDefault();
+      return;
+    }
     if (e.key === 'ArrowRight') { e.preventDefault(); flip(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); flip(-1); }
     else if (e.key === 'Escape') { e.preventDefault(); if (!isFlipping) close(); }
@@ -465,16 +558,16 @@
   reader.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY; } });
   reader.addEventListener('pointercancel', () => { sx = null; });
   // touch: a tap on a reader button acts on release (a click can be swallowed right after a swipe)
-  let tapAt = 0;
+  let tapAt = 0, tapBtn = null;
   reader.addEventListener('pointerup', (e) => {
     if (sx === null) return;
     const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { flip(dx < 0 ? 1 : -1); return; }
-    const btn = Math.abs(dx) < 8 && Math.abs(dy) < 8 && e.target.closest('button');
-    if (btn && !btn.disabled) { tapAt = performance.now(); btn.click(); }
+    const btn = Math.abs(dx) < 8 && Math.abs(dy) < 8 && e.target.closest('button, .rd-dim');
+    if (btn && !btn.disabled) { tapAt = performance.now(); tapBtn = btn; btn.click(); }
   });
   reader.addEventListener('click', (e) => { // drop the browser's own click that may follow
-    if (e.isTrusted && performance.now() - tapAt < 600) { e.stopPropagation(); e.preventDefault(); }
+    if (e.isTrusted && tapBtn && performance.now() - tapAt < 400) { e.stopPropagation(); e.preventDefault(); } // the tap's own late click (may land on what it opened)
   }, true);
 
   window.addEventListener('resize', relayout);
@@ -505,6 +598,7 @@
   }
   function close() {
     if (!open) return;
+    closePanel();
     open = false;
     if (isFlipping) commitFlip();
     document.body.classList.remove('is-reading');
@@ -512,6 +606,7 @@
     hideNow();
   }
   function hideNow() {
+    closePanel();
     open = false;
     if (VH) frame(null);
     document.body.classList.remove('is-reading');

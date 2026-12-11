@@ -282,7 +282,7 @@
   };
 
   function fill(i) {
-    $('.cimg').src = `assets/book-${i + 1}.png?v=36`;
+    $('.cimg').src = `assets/book-${i + 1}.png?v=38`;
     viewer.style.setProperty('--paper', SB.has(i) ? SB.themes[i].colors.bg : THEMES[i].paper);
     if (SB.has(i)) { SB.prepare(i); paintScene(0); } // reader built (hidden) + its spread 1 in the book
   }
@@ -356,7 +356,7 @@
     const ov = document.createElement('div');
     ov.className = 'm-cover';
     ov.setAttribute('aria-hidden', 'true');
-    ov.innerHTML = `<div class="m-leaf" style="width:${r.width}px;height:${r.height}px"><img src="assets/book-${i + 1}.png?v=36" alt="" draggable="false"><i class="m-shade"></i></div>`;
+    ov.innerHTML = `<div class="m-leaf" style="width:${r.width}px;height:${r.height}px"><img src="assets/book-${i + 1}.png?v=38" alt="" draggable="false"><i class="m-shade"></i></div>`;
     document.body.appendChild(ov);
     return [ov, ov.firstElementChild, ov.querySelector('.m-shade')];
   }
